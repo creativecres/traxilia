@@ -1,0 +1,202 @@
+/* Logo Creator Studio PRO - Cyber/Glassmorphism SVG Canvas Theme */
+
+#workarea {
+  position: relative;
+  overflow: auto;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background-color: #0b0c10;
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(20, 24, 33, 0.8) 0%, rgba(10, 11, 15, 1) 100%),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  display: block !important;
+  text-align: left !important;
+  user-select: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+#workarea::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#workarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#workarea::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+
+#workarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+#svgcanvas,
+#svgroot,
+#svgcontent {
+  touch-action: none;
+}
+
+/* La hoja es el fondo contra el que se mezclan las capas. El fondo del lienzo queda fuera de este svg. */
+#svgcontent {
+  background-color: var(--canvas-artboard-bg, #ffffff);
+}
+
+#svgcanvas {
+  position: relative;
+  line-height: normal;
+  display: block !important;
+  background: transparent;
+  margin: 0 !important;
+}
+
+#svgroot {
+  user-select: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Background Sheet/Page in SvgCanvas */
+#canvasBackground > rect {
+  fill: var(--canvas-artboard-bg, #ffffff) !important;
+  stroke: rgba(0, 0, 0, 0.15) !important;
+  stroke-width: 1px !important;
+  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.6));
+  rx: 4px;
+  ry: 4px;
+}
+
+/* Wireframe mode */
+#workarea.wireframe #svgcontent * {
+  fill: none !important;
+  stroke: #00f0ff !important;
+  stroke-width: 1px !important;
+  stroke-opacity: 0.8 !important;
+  stroke-dasharray: none !important;
+  filter: none !important;
+}
+
+/* Rubberband Marquee Selection */
+#rubberband {
+  fill: rgba(0, 240, 255, 0.12) !important;
+  stroke: #00f0ff !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 4, 3 !important;
+  rx: 2px;
+  ry: 2px;
+}
+
+/* Selector Box & Handles */
+#selectorParentGroup {
+  pointer-events: none;
+}
+
+#selectorBox {
+  stroke: #00f0ff !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 4, 2 !important;
+  fill: none !important;
+  filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.5));
+}
+
+.selectorGrip {
+  fill: #00f0ff !important;
+  stroke: #090a0f !important;
+  stroke-width: 1.5px !important;
+  cursor: pointer;
+  pointer-events: all;
+  transition: transform 0.1s ease;
+}
+
+.selectorGrip:hover {
+  fill: #ffffff !important;
+  filter: drop-shadow(0 0 6px #00f0ff);
+}
+
+#selectorGrip_rotate {
+  fill: #a855f7 !important;
+  stroke: #090a0f !important;
+  stroke-width: 2px !important;
+  cursor: grab;
+  pointer-events: all;
+  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.6));
+}
+
+#selectorGrip_rotate:hover {
+  fill: #c084fc !important;
+  filter: drop-shadow(0 0 8px #c084fc);
+}
+
+#selectorGrip_rotate_connector {
+  stroke: #a855f7 !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 2, 2 !important;
+}
+
+/* Path / Node Editing Handles */
+.pathnode {
+  fill: #38bdf8 !important;
+  stroke: #090a0f !important;
+  stroke-width: 1.5px !important;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.pathnode.selected {
+  fill: #ec4899 !important;
+  filter: drop-shadow(0 0 6px #ec4899);
+}
+
+.pathcontrol {
+  fill: #f43f5e !important;
+  stroke: #090a0f !important;
+  stroke-width: 1px !important;
+  pointer-events: all;
+}
+
+.pathcontrolline {
+  stroke: rgba(244, 63, 94, 0.7) !important;
+  stroke-width: 1px !important;
+  stroke-dasharray: 2, 2 !important;
+}
+
+/* Grid overlay */
+#canvasGrid {
+  stroke: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] #canvasGrid,
+html.light #canvasGrid {
+  stroke: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="light"] .selectorGrip,
+html.light .selectorGrip {
+  fill: #0284c7 !important;
+  stroke: #ffffff !important;
+}
+
+[data-theme="light"] #selectorBox,
+html.light #selectorBox {
+  stroke: #0284c7 !important;
+  filter: drop-shadow(0 0 2px rgba(2, 132, 199, 0.4));
+}
+
+[data-theme="light"] #rubberband,
+html.light #rubberband {
+  fill: rgba(2, 132, 199, 0.12) !important;
+  stroke: #0284c7 !important;
+}
+
+/* Cursor customizations */
+.cursor-crosshair { cursor: crosshair !important; }
+.cursor-grab { cursor: grab !important; }
+.cursor-grabbing { cursor: grabbing !important; }
+

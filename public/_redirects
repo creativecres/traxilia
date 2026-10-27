@@ -1,0 +1,5 @@
+/assets/*      /assets/:splat  404
+/extensions/*  /extensions/:splat  404
+/shapelib/*    /shapelib/:splat  404
+/*             /index.html     200
+

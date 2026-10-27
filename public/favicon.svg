@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Logo Creator Studio PRO</title>
+  <defs>
+    <linearGradient id="lcs-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161733"/>
+      <stop offset="1" stop-color="#07070C"/>
+    </linearGradient>
+    <radialGradient id="lcs-glow" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#00F0FF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lcs-accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="0.5" stop-color="#00F0FF"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="lcs-nib" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00F0FF"/>
+      <stop offset="0.55" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base tile -->
+  <rect width="512" height="512" rx="112" fill="url(#lcs-bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#lcs-glow)"/>
+  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="4"/>
+
+  <!-- Bezier handle -->
+  <line x1="136" y1="96" x2="376" y2="96" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <rect x="92" y="70" width="52" height="52" rx="12" fill="#0B0B14" stroke="url(#lcs-accent)" stroke-width="9"/>
+  <rect x="368" y="70" width="52" height="52" rx="12" fill="#0B0B14" stroke="url(#lcs-accent)" stroke-width="9"/>
+  <circle cx="256" cy="96" r="18" fill="#FFFFFF"/>
+
+  <!-- Pen nib -->
+  <rect x="206" y="128" width="100" height="44" rx="14" fill="url(#lcs-accent)"/>
+  <path d="M214 184 H298 C328 214 348 250 354 288 L256 444 L158 288 C164 250 184 214 214 184 Z" fill="url(#lcs-nib)"/>
+  <line x1="256" y1="318" x2="256" y2="432" stroke="#0B0B14" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="256" cy="300" r="22" fill="#0B0B14"/>
+</svg>
