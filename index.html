@@ -1,36 +1,343 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#07080d" />
-    <script>
-      (function () {
-        var theme = 'dark';
-        try {
-          var saved = localStorage.getItem('lcspro_studio_theme');
-          if (saved === 'light' || saved === 'dark') theme = saved;
-        } catch (e) {}
-        var root = document.documentElement;
-        root.setAttribute('data-theme', theme);
-        root.classList.add(theme);
-        root.classList.remove(theme === 'light' ? 'dark' : 'light');
-        root.style.colorScheme = theme;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'light' ? '#f1f5f9' : '#07080d');
-      })();
-    </script>
-    <meta name="description" content="Logo Creator Studio PRO — editor vectorial profesional para diseñar logotipos en el navegador." />
-    <meta property="og:title" content="Logo Creator Studio PRO" />
-    <meta property="og:description" content="Editor vectorial profesional para diseñar logotipos." />
-    <meta property="og:image" content="/pwa-512x512.png" />
-    <title>Logo Creator Studio PRO - Professional Vector Design</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="x47619GTrfklAd_YtATIn2NJV2ylv87wc2IBSvXrwA8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="alternate icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080d" />
+
+  <!-- Canónica y Localización Hreflang -->
+  <link rel="canonical" href="https://traxelia.creativecr.es/" />
+  <link rel="alternate" hreflang="es" href="https://traxelia.creativecr.es/" />
+  <link rel="alternate" hreflang="x-default" href="https://traxelia.creativecr.es/" />
+
+  <!-- Título SEO Óptimo (53 caracteres, ~485 px, coincide 100% con H1) -->
+  <title>TRAXELIA by CreativeCR — Editor Vectorial Profesional</title>
+
+  <!-- Meta Descripción Óptima (150 caracteres, ~860 px, dentro del límite SERP de 960 px) -->
+  <meta name="description"
+    content="Editor vectorial profesional gratis en web y Windows. Diseña con curvas Bézier, capas, CMYK y abre archivos CDR, AI, EPS, SVG y PDF con TRAXELIA." />
+  <meta name="keywords"
+    content="TRAXELIA, CreativeCR, editor vectorial profesional, diseño vectorial gratis, curvas Bézier, abrir CDR, abrir AI, vectorización automática, CMYK, SVG" />
+  <meta name="author" content="CreativeCR" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- Open Graph / Redes Sociales -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TRAXELIA by CreativeCR" />
+  <meta property="og:title" content="TRAXELIA by CreativeCR — Editor Vectorial Profesional" />
+  <meta property="og:description"
+    content="Editor vectorial profesional gratis en web y Windows. Diseña con curvas Bézier, capas, CMYK y abre archivos CDR, AI, EPS, SVG y PDF con TRAXELIA." />
+  <meta property="og:url" content="https://traxelia.creativecr.es/" />
+  <meta property="og:image" content="https://traxelia.creativecr.es/brand/landing/lucka-hero.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TRAXELIA Studio — Editor Vectorial Profesional by CreativeCR" />
+  <meta property="og:locale" content="es_ES" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TRAXELIA by CreativeCR — Editor Vectorial Profesional" />
+  <meta name="twitter:description"
+    content="Diseño vectorial profesional gratis en web y Windows. Curvas Bézier, CMYK y compatibilidad con CDR, AI, EPS y PDF." />
+  <meta name="twitter:image" content="https://traxelia.creativecr.es/brand/landing/lucka-hero.webp" />
+  <meta name="twitter:creator" content="@CreativeCR" />
+
+  <!-- Marcado Estructurado Schema.org JSON-LD Completo -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TRAXELIA",
+    "alternateName": "TRAXELIA by CreativeCR",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web, Windows 10, Windows 11",
+    "url": "https://traxelia.creativecr.es/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Editor vectorial profesional completo con curvas Bézier, capas, CMYK, vectorización de mapas de bits y compatibilidad con archivos CDR, AI, EPS, SVG y PDF."
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "CreativeCR",
+    "url": "https://creativecr.es",
+    "logo": "https://traxelia.creativecr.es/brand/traxelia/t-mark.svg",
+    "sameAs": [
+      "https://creativecr.es"
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "TRAXELIA by CreativeCR",
+    "url": "https://traxelia.creativecr.es/",
+    "inLanguage": "es",
+    "description": "Editor vectorial profesional gratis en el navegador y para Windows."
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Qué es TRAXELIA?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "TRAXELIA es un editor gráfico vectorial profesional completo desarrollado por CreativeCR, disponible de forma gratuita directamente en el navegador mediante WebAssembly y como aplicación de escritorio nativa para Windows."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué formatos de archivo puede abrir y exportar TRAXELIA?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "TRAXELIA permite importar y exportar formatos vectoriales profesionales estándar como CorelDRAW (CDR), Adobe Illustrator (AI), PostScript Encapsulado (EPS), Formato de Documento Portátil (PDF) y Gráficos Vectoriales Escalables (SVG), además de formatos de imagen rasterizada como PNG, JPEG y WebP."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Es necesario instalar algún programa para usar TRAXELIA?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No es obligatorio. Puedes utilizar TRAXELIA Studio al instante en cualquier navegador moderno sin registrarte ni descargar ningún archivo, o bien instalar la versión de escritorio nativa para Windows si prefieres trabajar sin conexión a internet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿TRAXELIA soporta espacio de color CMYK para imprenta?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí, TRAXELIA cuenta con soporte integral para paletas y perfiles de color CMYK, separación de tintas y preparación para preimpresión e imprenta comercial."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Script de Inicialización de Modo Oscuro/Claro Inmediato -->
+  <script>
+    (function () {
+      var theme = 'dark';
+      try {
+        var saved = localStorage.getItem('traxelia_theme');
+        if (saved === 'light' || saved === 'dark') theme = saved;
+        else if (saved === 'system') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light' : 'dark';
+        }
+      } catch (e) { }
+      var root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      root.classList.add(theme);
+      root.classList.remove(theme === 'light' ? 'dark' : 'light');
+      root.style.colorScheme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f1f5f9' : '#07080d');
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- Contenido Semántico Pre-renderizado para Indexación y Rastreadores SEO -->
+  <div id="root">
+    <div style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #080B25; color: #f8fafc; min-height: 100vh; padding: 24px;">
+      
+      <!-- Encabezado de Navegación con Textos Ancla Únicos -->
+      <header style="max-width: 1200px; margin: 0 auto 32px auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <img src="/brand/traxelia/t-mark.svg" alt="TRAXELIA Logo" width="36" height="36" />
+          <span style="font-size: 24px; font-weight: 900; letter-spacing: 0.05em;">TRAXELIA <small style="font-size: 12px; color: #00D6E6;">by CreativeCR</small></span>
+        </div>
+        <nav aria-label="Navegación principal" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 14px; font-weight: 600;">
+          <a href="#hero" style="color: #f8fafc; text-decoration: none;">Ir a Inicio</a>
+          <a href="#caracteristicas" style="color: #f8fafc; text-decoration: none;">Ver Características del Editor</a>
+          <a href="#galeria" style="color: #f8fafc; text-decoration: none;">Explorar Galería Creativa</a>
+          <a href="#proceso" style="color: #f8fafc; text-decoration: none;">Conocer Proceso de Diseño</a>
+          <a href="#faq" style="color: #f8fafc; text-decoration: none;">Respuestas a Preguntas Frecuentes</a>
+          <a href="/studio" style="background: linear-gradient(135deg, #00D6E6, #A855F7, #FF3EC7); color: #fff; padding: 8px 16px; border-radius: 9999px; text-decoration: none; font-weight: 700;">Abrir TRAXELIA Studio en Web</a>
+        </nav>
+      </header>
+
+      <!-- Sección Principal Hero con H1 Exacto al Título -->
+      <main style="max-width: 1200px; margin: 0 auto;">
+        <section id="hero" style="margin-bottom: 64px;">
+          <p style="text-transform: uppercase; letter-spacing: 0.2em; font-size: 13px; font-weight: 800; color: #00D6E6; margin-bottom: 8px;">
+            PROFESSIONAL VECTOR EDITOR · DESIGN BEYOND THE LINES
+          </p>
+          <h1 style="font-size: 48px; line-height: 1.1; font-weight: 900; margin: 0 0 20px 0; max-width: 900px;">
+            TRAXELIA by CreativeCR — Editor Vectorial Profesional
+          </h1>
+          <h2 style="font-size: 28px; font-weight: 800; color: #A855F7; margin: 0 0 24px 0;">
+            El Arte de Imaginar. La Libertad de Crear.
+          </h2>
+          <p style="font-size: 18px; line-height: 1.6; max-width: 780px; color: #cbd5e1; margin-bottom: 24px;">
+            <strong>TRAXELIA</strong> es la suite de diseño vectorial profesional desarrollada por <strong>CreativeCR</strong>. Equipada con motor de precisión para curvas Bézier, gestión integral de capas, separación de color CMYK, tipografía editorial y vectorización automática de imágenes. Funciona 100% gratis directamente en tu navegador web y como aplicación nativa de alto rendimiento para Windows.
+          </p>
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px;">
+            <a href="/studio" style="background-color: #00D6E6; color: #080B25; padding: 12px 24px; border-radius: 8px; font-weight: 800; text-decoration: none;">Comenzar a Diseñar Gratis en Línea</a>
+            <a href="#caracteristicas" style="border: 1px solid rgba(255,255,255,0.25); color: #f8fafc; padding: 12px 24px; border-radius: 8px; font-weight: 700; text-decoration: none;">Consultar Especificaciones Técnicas</a>
+          </div>
+
+          <!-- Widget de Compartir en Redes Sociales -->
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 16px; border-radius: 10px; display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 13px; font-weight: 700; color: #94a3b8;">Compartir TRAXELIA:</span>
+            <a href="https://twitter.com/intent/tweet?text=Descubre%20TRAXELIA%2C%20el%20editor%20vectorial%20profesional%20gratis%20en%20web%20y%20Windows%20by%20CreativeCR&url=https%3A%2F%2Ftraxelia.creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #38BDF8; font-size: 12px; font-weight: 700; text-decoration: none;">Compartir en X (Twitter)</a>
+            <span style="color: rgba(255,255,255,0.2);">·</span>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ftraxelia.creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #60A5FA; font-size: 12px; font-weight: 700; text-decoration: none;">Compartir en LinkedIn</a>
+            <span style="color: rgba(255,255,255,0.2);">·</span>
+            <a href="https://api.whatsapp.com/send?text=TRAXELIA%20%E2%80%94%20Editor%20Vectorial%20Profesional%20Gratis%20en%20Web%20y%20Windows%3A%20https%3A%2F%2Ftraxelia.creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #4ADE80; font-size: 12px; font-weight: 700; text-decoration: none;">Compartir en WhatsApp</a>
+            <span style="color: rgba(255,255,255,0.2);">·</span>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftraxelia.creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #818CF8; font-size: 12px; font-weight: 700; text-decoration: none;">Compartir en Facebook</a>
+          </div>
+        </section>
+
+        <!-- Sección de Características Principales con H2 y H3 -->
+        <section id="caracteristicas" style="margin-bottom: 64px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 48px;">
+          <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px;">
+            Características Técnicas de TRAXELIA Studio
+          </h2>
+          <p style="font-size: 16px; color: #94a3b8; max-width: 750px; margin-bottom: 32px; line-height: 1.5;">
+            Descubre las capacidades que convierten a TRAXELIA en la alternativa profesional por excelencia a programas de diseño vectorial como CorelDRAW o Adobe Illustrator.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #00D6E6; margin-top: 0;">Curvas Bézier y Edición Avanzada de Nodos</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Dibuja con precisión matemática utilizando pluma Bézier, manipulación suave de tiradores simétricos y asimétricos, alineación inteligente y operaciones booleanas de unión, recorte e intersección.
+              </p>
+            </article>
+
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #A855F7; margin-top: 0;">Compatibilidad CDR, AI, EPS, SVG y PDF</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Abre y edita archivos de CorelDRAW (.cdr), Adobe Illustrator (.ai), PostScript Encapsulado (.eps), documentos PDF vectoriales y estándares web SVG sin perder capas ni estilos.
+              </p>
+            </article>
+
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #FF3EC7; margin-top: 0;">Vectorización Automática de Mapas de Bits</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Convierte logotipos, bocetos rasterizados e imágenes JPG o PNG en trazos vectoriales limpios y escalables con nuestro motor de vectorización de alta precisión.
+              </p>
+            </article>
+
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #38BDF8; margin-top: 0;">Espacio de Color CMYK para Imprenta</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Crea diseños listos para imprenta profesional con perfiles de color CMYK, muestras de tintas directas, sangrados personalizables y exportación a PDF para preimpresión.
+              </p>
+            </article>
+
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #34D399; margin-top: 0;">Rendimiento WebAssembly y WebGL 2</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Arquitectura acelerada por hardware compilada en Rust y WebAssembly que garantiza tasas de 60 FPS estables con cientos de miles de vectores en el lienzo.
+              </p>
+            </article>
+
+            <article style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 24px; border-radius: 12px;">
+              <h3 style="font-size: 20px; font-weight: 700; color: #FBBF24; margin-top: 0;">App Nativa para Windows y Versión Web PWA</h3>
+              <p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                Disfruta de la misma experiencia tanto online en cualquier navegador como instalando la app de escritorio para Windows 10 y 11 con acceso a atajos de teclado completos.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Galería y Proyectos -->
+        <section id="galeria" style="margin-bottom: 64px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 48px;">
+          <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px;">Galería de Diseños Creados con TRAXELIA</h2>
+          <p style="font-size: 16px; color: #cbd5e1; max-width: 750px; line-height: 1.6;">
+            Ilustración digital, diseño de logotipos, cartelería de gran formato, patrones textiles y prototipado visual. Explora cómo creadores de todo el mundo aprovechan la libertad del vector profesional con TRAXELIA y <a href="https://creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #00D6E6; text-decoration: underline;">CreativeCR</a>.
+          </p>
+        </section>
+
+        <!-- Proceso Creativo en 6 Fases -->
+        <section id="proceso" style="margin-bottom: 64px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 48px;">
+          <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 24px;">Flujo de Trabajo Vectorial en 6 Etapas</h2>
+          <ol style="font-size: 16px; line-height: 1.8; color: #cbd5e1; padding-left: 20px;">
+            <li><strong>Boceto e Importación:</strong> Carga referencias visuales o dibuja trazos libres iniciales en el lienzo digital.</li>
+            <li><strong>Trazado y Precisión de Nodos:</strong> Afina curvas Bézier con ajuste magnético a cuadrículas y guías inteligentes.</li>
+            <li><strong>Composición y Capas:</strong> Organiza geometrías, grupos, máscaras de recorte y jerarquías visuales completas.</li>
+            <li><strong>Color y Degradados:</strong> Aplica paletas RGB/CMYK, mallas de degradado y efectos de sombreado e iluminación.</li>
+            <li><strong>Tipografía Editorial:</strong> Inserta textos en trazados vectoriales, tablas y cotas milimétricas para planos y fichas técnicas.</li>
+            <li><strong>Exportación Multiformato:</strong> Genera archivos SVG optimizados para la web, PDF para imprenta o PNG de alta densidad (DPI).</li>
+          </ol>
+        </section>
+
+        <!-- Preguntas Frecuentes FAQ con Microdatos -->
+        <section id="faq" style="margin-bottom: 64px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 48px;">
+          <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 24px;">Preguntas Frecuentes sobre el Editor Vectorial TRAXELIA</h2>
+          
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #00D6E6; margin-bottom: 8px;">¿Qué es TRAXELIA?</h3>
+            <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+              TRAXELIA es un editor gráfico vectorial profesional y gratuito creado por CreativeCR. Proporciona herramientas avanzadas de ilustración, maquetación y diseño técnico directamente en el navegador web y como aplicación de escritorio nativa para Windows.
+            </p>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #00D6E6; margin-bottom: 8px;">¿Qué formatos de archivo puedo abrir y exportar?</h3>
+            <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+              TRAXELIA soporta formatos profesionales de la industria como CorelDRAW (.cdr), Adobe Illustrator (.ai), EPS, PDF y SVG, además de exportar a mapas de bits en resoluciones personalizadas para imprenta y pantallas digitales.
+            </p>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #00D6E6; margin-bottom: 8px;">¿Es necesario registrarse o pagar alguna suscripción?</h3>
+            <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+              No. TRAXELIA es de acceso totalmente libre y gratuito. Puedes abrir <a href="/studio" style="color: #00D6E6; font-weight: 700;">TRAXELIA Studio</a> inmediatamente sin necesidad de registro ni tarjeta de crédito.
+            </p>
+          </div>
+
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #00D6E6; margin-bottom: 8px;">¿Puedo usar TRAXELIA sin conexión a internet?</h3>
+            <p style="font-size: 15px; line-height: 1.6; color: #cbd5e1;">
+              Sí. TRAXELIA funciona como aplicación web progresiva (PWA) con almacenamiento en caché local, y también ofrece un instalador nativo para sistemas operativos Windows para trabajar sin conexión.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <!-- Pie de Página con Enlaces Internos y Externos con Textos Únicos -->
+      <footer style="max-width: 1200px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 13px; color: #94a3b8;">
+        <div>
+          <p style="margin: 0;">© 2026 TRAXELIA by <a href="https://creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #00D6E6; text-decoration: none; font-weight: 700;">CreativeCR</a>. Todos los derechos reservados.</p>
+          <p style="margin: 4px 0 0 0;">Desarrollado bajo el estándar <a href="https://www.w3.org/Graphics/SVG/" target="_blank" rel="noopener noreferrer" style="color: #A855F7; text-decoration: none;">W3C SVG</a> y tecnologías WebAssembly de código abierto.</p>
+        </div>
+        <nav aria-label="Enlaces de pie de página" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
+          <a href="/studio" style="color: #f8fafc; text-decoration: none;">Lanzar Editor en el Navegador</a>
+          <a href="#caracteristicas" style="color: #f8fafc; text-decoration: none;">Documentación de Capacidades</a>
+          <a href="#galeria" style="color: #f8fafc; text-decoration: none;">Colección de Proyectos</a>
+          <a href="/td/licenses/index.html" target="_blank" rel="noopener noreferrer" style="color: #f8fafc; text-decoration: none;">Licencias de Código Abierto</a>
+          <a href="https://creativecr.es" target="_blank" rel="noopener noreferrer" style="color: #f8fafc; text-decoration: none;">Portal Principal CreativeCR</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
