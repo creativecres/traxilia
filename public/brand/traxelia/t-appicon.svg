@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- TRAXELIA Official App Icon (Brand Manual Foto 1) -->
+  <defs>
+    <linearGradient id="appBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0E1238" />
+      <stop offset="50%" stop-color="#080B25" />
+      <stop offset="100%" stop-color="#040614" />
+    </linearGradient>
+    <linearGradient id="appBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D6E6" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#FF3EC7" stop-opacity="0.9" />
+    </linearGradient>
+    <linearGradient id="appTGrad" x1="10%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="35%" stop-color="#3B82FF" />
+      <stop offset="70%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+    <filter id="appGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4.5" flood-color="#00D6E6" flood-opacity="0.65" />
+      <feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#FF3EC7" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="28" fill="url(#appBgGrad)" />
+  <rect x="1.5" y="1.5" width="125" height="125" rx="26.5" stroke="url(#appBorderGrad)" stroke-width="2" />
+
+  <g transform="translate(14, 14) scale(1.0)" filter="url(#appGlow)">
+    <path
+      d="M 14.5 28.5 C 22.0 20.5, 42.0 9.0, 62.0 9.5 C 72.0 9.8, 83.5 12.0, 87.5 15.0 C 89.5 16.5, 90.0 20.0, 86.5 23.5 C 82.5 27.5, 76.5 29.5, 68.5 29.0 C 66.5 35.0, 64.5 45.0, 62.0 56.0 C 60.0 65.0, 57.5 73.0, 54.5 78.5 C 52.0 83.0, 46.5 83.5, 43.0 80.0 C 39.5 76.5, 40.5 70.0, 42.5 62.0 C 45.0 52.0, 47.5 42.0, 49.0 34.0 C 40.0 34.2, 26.0 32.5, 14.5 28.5 Z"
+      fill="url(#appTGrad)"
+    />
+  </g>
+</svg>

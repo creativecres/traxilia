@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- TRAXELIA Official Isotype (Brand Manual - Steps 1-4 Construction) -->
+  <defs>
+    <!-- Top Bar Gradient: Electric Cyan to Magenta -->
+    <linearGradient id="tTopBarGrad" x1="0%" y1="30%" x2="100%" y2="70%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="38%" stop-color="#3B82FF" />
+      <stop offset="75%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+
+    <!-- Stem Gradient: Deep Blue to Vibrant Magenta -->
+    <linearGradient id="tStemGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="25%" stop-color="#3B82FF" />
+      <stop offset="65%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+
+    <!-- Ambient Glow Filter -->
+    <filter id="tBrandGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#00D6E6" flood-opacity="0.5" />
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#FF3EC7" flood-opacity="0.35" />
+    </filter>
+
+    <!-- Inner Crease / Overlap Shadow -->
+    <linearGradient id="tCreaseShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0C1033" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0C1033" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#tBrandGlow)">
+    <!-- 1. Vertical Curved Stem (Behind the right wing of top bar) -->
+    <path
+      d="M 45 28 C 45 38, 43 52, 40 66 C 38 76, 35 84, 38 88 C 40 91, 45 91, 48 87 C 52 82, 54 72, 56 60 C 58 48, 60 36, 61 27 C 55 27, 49 27.5, 45 28 Z"
+      fill="url(#tStemGrad)"
+    />
+
+    <!-- Overlap crease shadow under top bar -->
+    <path
+      d="M 45 28 C 49 28, 55 28, 61 28 C 60 33, 58 38, 56 42 C 52 40, 48 38, 45 35 Z"
+      fill="url(#tCreaseShadow)"
+    />
+
+    <!-- 2. Sweeping Aerodynamic Top Bar (Sharp angled left, rounded right) -->
+    <path
+      d="M 12 36 L 20 16 C 36 14, 60 14, 82 17 C 88 18, 92 21, 91 25 C 89 29, 83 31, 74 31 C 56 31, 32 32, 12 36 Z"
+      fill="url(#tTopBarGrad)"
+    />
+
+    <!-- Specular Highlight Curve on Top Edge -->
+    <path
+      d="M 21 17 C 36 15, 60 15, 80 18"
+      stroke="#FFFFFF"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      opacity="0.6"
+    />
+  </g>
+</svg>

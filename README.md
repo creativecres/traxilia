@@ -1,73 +1,52 @@
-# React + TypeScript + Vite
+# TRAXELIA — Professional Vector Editor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+*Design beyond the lines.* — A CreativeCR product.
 
-Currently, two official plugins are available:
+TRAXELIA es un editor de gráficos vectoriales profesional que corre en el
+navegador (WASM) y como aplicación nativa de escritorio (Windows).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Estructura
 
-## React Compiler
+| Ruta | Qué es |
+|---|---|
+| `src/website/` | Landing page (ruta `/`) |
+| `src/studio/` | Shell del editor: iframe a `/td/` + puente postMessage (ruta `/studio`) |
+| `public/td/` | Editor empaquetado: WASM + bindings generados desde `tracedraw-main` |
+| `tracedraw-main/` | Fuente del motor de edición (Rust/egui/wgpu, ver `tracedraw-main/AGENTS.md`) |
+| `scripts/release-windows.ps1` | Generador de releases Windows (portable zip + instalador Inno Setup) |
+| `vendor/` | Herramientas de build: `binaryen` (wasm-opt) y `wasm-bindgen` |
+| `docs/traxelia/` | Documentación del producto y plan maestro |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Desarrollo
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # Vite dev server en :5174
+npm run build      # typecheck + bundle a dist/
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+El editor WASM se construye aparte desde `tracedraw-main/`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+cd tracedraw-main
+$env:TRACEDRAW_WEB_FONTS = "$PWD\webfonts"
+cargo build -p tracedraw --target wasm32-unknown-unknown --profile web
+# bindings: vendor/wasm-bindgen-0.2.129/wasm-bindgen.exe
+# optimización: vendor/binaryen-version_124/bin/wasm-opt.exe -Os
+# deploy: copiar tracedraw.js / tracedraw_bg.wasm a public/td/ y bump sw.js BUILD
 ```
+
+## Release Windows
+
+```powershell
+npm run release:win            # build + portable zip en dist/
+.\scripts\release-windows.ps1 -Installer   # + instalador si Inno Setup 6 está instalado
+```
+
+## Licencias
+
+TRAXELIA está construido sobre el motor open-source TraceDraw
+(MIT/Apache-2.0) y otras librerías permisivas. Créditos completos dentro
+del editor: **Ayuda > Licencias**, y en `/td/licenses/` para la versión web.
+Ver `THIRD_PARTY_NOTICES.md`.

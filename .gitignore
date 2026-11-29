@@ -33,3 +33,19 @@ tools/realesrgan/
 scratch/
 nul
 Logo Creator Studio PRO/
+node_modules
+
+# Generated analysis output
+graphify-out/
+
+# Build tools and vendored binaries (reproducible downloads)
+vendor/
+engines/
+phosphor-icons/
+prototypes/
+Real-ESRGAN-master.zip
+*.7z
+deploy-*.zip
+
+# Tauri build artifacts
+src-tauri/target/

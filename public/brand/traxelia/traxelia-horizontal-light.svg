@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 70" fill="none">
+  <!-- TRAXELIA Official Brand Lockup - Positive / Light Mode (Photo 3) -->
+  <defs>
+    <linearGradient id="hzTopBarLight" x1="0%" y1="30%" x2="100%" y2="70%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="38%" stop-color="#3B82FF" />
+      <stop offset="75%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+
+    <linearGradient id="hzStemLight" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="25%" stop-color="#3B82FF" />
+      <stop offset="65%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+
+    <!-- X Gradient Arm 1: Top-Left to Bottom-Right (Cyan) -->
+    <linearGradient id="xSlash1Light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="100%" stop-color="#3B82FF" />
+    </linearGradient>
+
+    <!-- X Gradient Arm 2: Bottom-Left to Top-Right (Magenta) -->
+    <linearGradient id="xSlash2Light" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
+    </linearGradient>
+
+    <filter id="hzGlowLight" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2.5" flood-color="#00D6E6" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- 1. Authentic T Isotype (Photo 3 Construction) -->
+  <g transform="translate(4, 5) scale(0.58)" filter="url(#hzGlowLight)">
+    <path
+      d="M 45 28 C 45 38, 43 52, 40 66 C 38 76, 35 84, 38 88 C 40 91, 45 91, 48 87 C 52 82, 54 72, 56 60 C 58 48, 60 36, 61 27 C 55 27, 49 27.5, 45 28 Z"
+      fill="url(#hzStemLight)"
+    />
+    <path
+      d="M 45 28 C 49 28, 55 28, 61 28 C 60 33, 58 38, 56 42 C 52 40, 48 38, 45 35 Z"
+      fill="#0C1033"
+      opacity="0.25"
+    />
+    <path
+      d="M 12 36 L 20 16 C 36 14, 60 14, 82 17 C 88 18, 92 21, 91 25 C 89 29, 83 31, 74 31 C 56 31, 32 32, 12 36 Z"
+      fill="url(#hzTopBarLight)"
+    />
+    <path
+      d="M 21 17 C 36 15, 60 15, 80 18"
+      stroke="#FFFFFF"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      opacity="0.5"
+    />
+  </g>
+
+  <!-- 2. Typography: TRA + Gradient X + ELIA (Photo 3) -->
+  <g transform="translate(68, 33)">
+    <!-- TRA in Deep Navy #0C1033 -->
+    <text x="0" y="0" font-family="Montserrat, system-ui, -apple-system, sans-serif" font-size="28" font-weight="900" letter-spacing="1.5" fill="#0C1033">TRA</text>
+    
+    <!-- Stylized Gradient Brand X -->
+    <g transform="translate(64, -23)">
+      <!-- Arm 1: Top-Left to Bottom-Right -->
+      <line x1="2" y1="2" x2="20" y2="24" stroke="url(#xSlash1Light)" stroke-width="5.5" stroke-linecap="round" />
+      <!-- Arm 2: Bottom-Left to Top-Right -->
+      <line x1="2" y1="24" x2="20" y2="2" stroke="url(#xSlash2Light)" stroke-width="5.5" stroke-linecap="round" />
+    </g>
+
+    <!-- ELIA in Deep Navy #0C1033 -->
+    <text x="88" y="0" font-family="Montserrat, system-ui, -apple-system, sans-serif" font-size="28" font-weight="900" letter-spacing="1.5" fill="#0C1033">ELIA</text>
+  </g>
+
+  <!-- 3. Subtitle: — by CreativeCR — with cyan lines -->
+  <g transform="translate(68, 46)">
+    <line x1="0" y1="-3" x2="38" y2="-3" stroke="#00D6E6" stroke-width="1.5" stroke-linecap="round" />
+    <text x="44" y="0" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#0284C7" letter-spacing="0.5">by CreativeCR</text>
+    <line x1="126" y1="-3" x2="164" y2="-3" stroke="#00D6E6" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  <!-- 4. Descriptor: PROFESSIONAL VECTOR EDITOR -->
+  <text x="69" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="7.5" font-weight="800" fill="#475569" letter-spacing="2.8">PROFESSIONAL VECTOR EDITOR</text>
+</svg>

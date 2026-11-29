@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /studio
+Disallow: /td/tracedraw_bg.wasm
+Disallow: /assets/*.map
+
+Sitemap: https://traxelia.creativecr.es/sitemap.xml
+

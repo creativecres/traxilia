@@ -1,40 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>Logo Creator Studio PRO</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- TRAXELIA Official App Icon / Favicon (Foto 1 & Foto 3) -->
   <defs>
-    <linearGradient id="lcs-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#161733"/>
-      <stop offset="1" stop-color="#07070C"/>
-    </linearGradient>
-    <radialGradient id="lcs-glow" cx="0.5" cy="0.62" r="0.55">
-      <stop offset="0" stop-color="#00F0FF" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+    <!-- Dark Studio App Icon Background with Subtle Radial Glow -->
+    <radialGradient id="iconBgGrad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#141842" />
+      <stop offset="60%" stop-color="#080B25" />
+      <stop offset="100%" stop-color="#030410" />
     </radialGradient>
-    <linearGradient id="lcs-accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#3B82F6"/>
-      <stop offset="0.5" stop-color="#00F0FF"/>
-      <stop offset="1" stop-color="#A855F7"/>
+
+    <!-- Top Bar Gradient -->
+    <linearGradient id="favTopBar" x1="0%" y1="30%" x2="100%" y2="70%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="38%" stop-color="#3B82FF" />
+      <stop offset="75%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
     </linearGradient>
-    <linearGradient id="lcs-nib" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#00F0FF"/>
-      <stop offset="0.55" stop-color="#3B82F6"/>
-      <stop offset="1" stop-color="#7C3AED"/>
+
+    <!-- Stem Gradient -->
+    <linearGradient id="favStem" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#00D6E6" />
+      <stop offset="25%" stop-color="#3B82FF" />
+      <stop offset="65%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#FF3EC7" />
     </linearGradient>
+
+    <filter id="favGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00D6E6" flood-opacity="0.6" />
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#FF3EC7" flood-opacity="0.4" />
+    </filter>
   </defs>
 
-  <!-- Base tile -->
-  <rect width="512" height="512" rx="112" fill="url(#lcs-bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#lcs-glow)"/>
-  <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="4"/>
+  <!-- iOS / macOS Squircle Container -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#iconBgGrad)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
 
-  <!-- Bezier handle -->
-  <line x1="136" y1="96" x2="376" y2="96" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
-  <rect x="92" y="70" width="52" height="52" rx="12" fill="#0B0B14" stroke="url(#lcs-accent)" stroke-width="9"/>
-  <rect x="368" y="70" width="52" height="52" rx="12" fill="#0B0B14" stroke="url(#lcs-accent)" stroke-width="9"/>
-  <circle cx="256" cy="96" r="18" fill="#FFFFFF"/>
+  <!-- Centered T Isotype -->
+  <g transform="translate(18, 16) scale(0.92)" filter="url(#favGlow)">
+    <!-- Vertical Stem -->
+    <path
+      d="M 45 28 C 45 38, 43 52, 40 66 C 38 76, 35 84, 38 88 C 40 91, 45 91, 48 87 C 52 82, 54 72, 56 60 C 58 48, 60 36, 61 27 C 55 27, 49 27.5, 45 28 Z"
+      fill="url(#favStem)"
+    />
 
-  <!-- Pen nib -->
-  <rect x="206" y="128" width="100" height="44" rx="14" fill="url(#lcs-accent)"/>
-  <path d="M214 184 H298 C328 214 348 250 354 288 L256 444 L158 288 C164 250 184 214 214 184 Z" fill="url(#lcs-nib)"/>
-  <line x1="256" y1="318" x2="256" y2="432" stroke="#0B0B14" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="256" cy="300" r="22" fill="#0B0B14"/>
+    <!-- Overlap crease shadow -->
+    <path
+      d="M 45 28 C 49 28, 55 28, 61 28 C 60 33, 58 38, 56 42 C 52 40, 48 38, 45 35 Z"
+      fill="#080B25"
+      opacity="0.4"
+    />
+
+    <!-- Sweeping Top Bar -->
+    <path
+      d="M 12 36 L 20 16 C 36 14, 60 14, 82 17 C 88 18, 92 21, 91 25 C 89 29, 83 31, 74 31 C 56 31, 32 32, 12 36 Z"
+      fill="url(#favTopBar)"
+    />
+
+    <!-- Specular Highlight Curve -->
+    <path
+      d="M 21 17 C 36 15, 60 15, 80 18"
+      stroke="#FFFFFF"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      opacity="0.65"
+    />
+  </g>
 </svg>

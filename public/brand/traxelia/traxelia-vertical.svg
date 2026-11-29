@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140" fill="none">
+  <!-- TRAXELIA lockup vertical: símbolo centrado + wordmark debajo (fondos oscuros). -->
+  <defs>
+    <linearGradient id="vGrad" x1="70" y1="16" x2="130" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00D6E6"/>
+      <stop offset="0.55" stop-color="#3B82FF"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(68,10)">
+    <path d="M10 15 Q32 9 54 15" stroke="url(#vGrad)" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M32 15 L32 51" stroke="url(#vGrad)" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <circle cx="10" cy="15" r="4" fill="#00D6E6"/>
+    <circle cx="54" cy="15" r="4" fill="#00D6E6"/>
+    <rect x="27" y="46" width="10" height="10" rx="2" transform="rotate(45 32 51)" fill="#A855F7"/>
+  </g>
+  <text x="100" y="112" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="3" fill="#F1F5F9">TRAXELIA</text>
+  <text x="100" y="130" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="8.5" font-weight="500" letter-spacing="2.5" fill="#94A3B8">DESIGN BEYOND THE LINES</text>
+</svg>
