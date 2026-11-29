@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TRAXELIA
+Comment=Vector illustration editor
+Exec=tracedraw %F
+Icon=traxelia
+Terminal=false
+Categories=Graphics;2DGraphics;VectorGraphics;
+MimeType=application/x-tdraw;application/x-cdr;
+StartupWMClass=tracedraw

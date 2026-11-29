@@ -1,0 +1,19 @@
+[package]
+name = "tracedraw-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CPU rasterizer for TraceDraw documents (tiny-skia)"
+
+[dependencies]
+tracedraw-core.workspace = true
+tiny-skia.workspace = true
+log.workspace = true
+
+# GPU raster helpers (src/gpu.rs): the separable blur behind shadows and
+# feathering on large pixmaps. wgpu picks the backend for the OS (Vulkan
+# or DX12 on Windows, Vulkan on Linux, Metal on macOS); the browser build
+# has no GPU path and stays on the CPU one.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = "30"
+pollster = "0.4"
