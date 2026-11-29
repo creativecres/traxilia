@@ -48,6 +48,19 @@
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Redirect legacy portable .zip link to the new official Windows Setup .exe
+[[redirects]]
+  from = "/downloads/traxelia-0.39.0-windows-x86_64-portable.zip"
+  to = "/downloads/TRAXELIA-1.0.0-Setup-x64.exe"
+  status = 301
+  force = true
+
+# Never rewrite missing /downloads/* files to index.html
+[[redirects]]
+  from = "/downloads/*"
+  to = "/downloads/:splat"
+  status = 200
+
 # SPA Client-Side Routing Fallback (and pass-through for /td/*)
 [[redirects]]
   from = "/td/*"

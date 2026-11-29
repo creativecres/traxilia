@@ -6,13 +6,13 @@ Unicode True
 
 !define APP_NAME "TRAXELIA"
 !define APP_PUBLISHER "CreativeCR"
-!define APP_VERSION "1.0.0"
+!define APP_VERSION "1.0.1"
 !define APP_URL "https://traxelia.creativecr.es"
 !define APP_EXE "TRAXELIA.exe"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TRAXELIA"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "D:\WEB CREATIVECR\respaldo\traxilia\public\downloads\TRAXELIA-1.0.0-Setup-x64.exe"
+OutFile "D:\WEB CREATIVECR\respaldo\traxilia\public\downloads\TRAXELIA-1.0.1-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\TRAXELIA"
 InstallDirRegKey HKCU "${UNINST_KEY}" "InstallLocation"
 RequestExecutionLevel user

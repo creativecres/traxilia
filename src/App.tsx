@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { TraxeliaLanding } from './website/TraxeliaLanding';
 import { StudioFrame } from './studio/StudioFrame';
+import { DesktopUpdaterBanner } from './components/ui/DesktopUpdaterBanner';
 
 export function App() {
   const [route, setRoute] = useState<'landing' | 'studio'>(() => {
@@ -101,6 +102,7 @@ export function App() {
           <StudioFrame onBackToLanding={navigateToLanding} />
         </div>
       )}
+      <DesktopUpdaterBanner />
     </>
   );
 }
