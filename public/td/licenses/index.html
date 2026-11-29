@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRAXELIA — Licencias, Repositorios y Créditos</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font: 14px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #080B25;
+      color: #E2E8F0;
+      display: flex;
+      justify-content: center;
+    }
+
+    main {
+      max-width: 820px;
+      width: 100%;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand-header img {
+      width: 44px;
+      height: 44px;
+      filter: drop-shadow(0 0 12px rgba(0, 214, 230, 0.5));
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    h1 .x {
+      background: linear-gradient(135deg, #00D6E6, #A855F7, #FF3EC7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      color: #94A3B8;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 4px 0 0 0;
+    }
+
+    h2 {
+      color: #00D6E6;
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 28px 0 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 6px;
+    }
+
+    p {
+      margin: 8px 0;
+      color: #CBD5E1;
+    }
+
+    a {
+      color: #00D6E6;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-weight: 800;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .card-what {
+      font-size: 12px;
+      color: #94A3B8;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(0, 214, 230, 0.15);
+      border: 1px solid rgba(0, 214, 230, 0.4);
+      color: #00D6E6;
+      white-space: nowrap;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 30px;
+      font-weight: 700;
+      color: #67E8F9;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="brand-header">
+      <img src="/brand/traxelia/t-mark.svg" alt="TRAXELIA">
+      <div>
+        <h1>TRA<span class="x">X</span>ELIA</h1>
+        <p class="tagline">Professional Vector Editor · Un desarrollo oficial de CreativeCR (<a
+            href="https://creativecr.es" target="_blank">creativecr.es</a>)</p>
+      </div>
+    </div>
+
+    <h2>Certificación Legal y Validez Comercial</h2>
+    <div class="card" style="border-color: rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.05);">
+      <p><strong>TRAXELIA</strong> es un software profesional concebido como producto comercializable y de venta. Todas
+        las librerías y componentes integrados operan bajo licencias de código abierto de tipo permisivo (<strong>MIT,
+          Apache-2.0, BSD-3, Unicode-DFS-2016, MPL-2.0</strong>), las cuales autorizan expresamente su distribución
+        cerrada, modificación y comercialización sin imposiciones de apertura de código (sin copyleft GPL/AGPL).</p>
+      <p>Los textos completos de las licencias se distribuyen junto a esta página (<a href="LICENSE-MIT.txt">MIT</a> ·
+        <a href="LICENSE-APACHE.txt">Apache-2.0</a>) y la lista por recurso en <a
+          href="ATTRIBUTION.md">ATTRIBUTION.md</a>.</p>
+    </div>
+
+    <h2>Motor</h2>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">TraceDraw</span>
+        <span class="badge">MIT / Apache-2.0</span>
+      </div>
+      <p class="card-what">El motor de edición vectorial open-source sobre el que está construido TRAXELIA: modelo de
+        documento, herramientas, formatos e interfaz.</p>
+      <p class="card-what">Copyright © 2026 TraceDraw members and contributors · <a
+          href="https://github.com/tracedraw/tracedraw" target="_blank">github.com/tracedraw/tracedraw</a></p>
+    </div>
+
+    <h2>Librerías y Aportes</h2>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Interfaz y gráficos</span><span class="badge">MIT / Apache-2.0 /
+          BSD-3</span></div>
+      <p class="card-what">egui / eframe — framework de interfaz y aplicación · <a href="https://github.com/emilk/egui"
+          target="_blank">github.com/emilk/egui</a></p>
+      <p class="card-what">wgpu, glow, winit — renderizado GPU y ventanas · <a href="https://github.com/gfx-rs/wgpu"
+          target="_blank">github.com/gfx-rs/wgpu</a></p>
+      <p class="card-what">tiny-skia, peniko, vello — rasterización 2D · <a href="https://github.com/linebender"
+          target="_blank">github.com/linebender</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Texto y fuentes</span><span class="badge">MIT /
+          Unicode-DFS-2016</span></div>
+      <p class="card-what">rustybuzz, harfrust, skrifa, fontations, fontdb — shaping y manejo de fuentes · <a
+          href="https://github.com/harfbuzz" target="_blank">github.com/harfbuzz</a></p>
+      <p class="card-what">unicode-bidi, icu4x — texto bidireccional y datos de locale · <a
+          href="https://github.com/unicode-org" target="_blank">github.com/unicode-org</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Formatos de documento</span><span class="badge">MIT / MPL-2.0 /
+          Apache-2.0</span></div>
+      <p class="card-what">lopdf — lectura y escritura PDF · <a href="https://github.com/J-F-Liu/lopdf"
+          target="_blank">github.com/J-F-Liu/lopdf</a></p>
+      <p class="card-what">usvg, resvg, roxmltree, svgtypes — parseo y rasterizado SVG · <a
+          href="https://github.com/linebender" target="_blank">github.com/linebender</a></p>
+      <p class="card-what">zip, cfb — archivos ZIP y compound files</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Mapas de bits</span><span class="badge">MIT / Apache-2.0</span>
+      </div>
+      <p class="card-what">image, png, zune-jpeg, gif, tiff, image-webp — códecs de imagen · <a
+          href="https://github.com/image-rs" target="_blank">github.com/image-rs</a></p>
+      <p class="card-what">rqrr — lectura de códigos QR · <a href="https://github.com/WanzenBug/rqrr"
+          target="_blank">github.com/WanzenBug/rqrr</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Plataforma y web</span><span class="badge">MIT /
+          Apache-2.0</span></div>
+      <p class="card-what">wasm-bindgen, js-sys, web-sys — bindings Rust ↔ WebAssembly · <a
+          href="https://github.com/wasm-bindgen" target="_blank">github.com/wasm-bindgen</a></p>
+      <p class="card-what">rfd — diálogos de archivo · <a href="https://github.com/PolyMeilex/rfd"
+          target="_blank">github.com/PolyMeilex/rfd</a></p>
+      <p class="card-what">serde, serde_json, toml — serialización · <a href="https://github.com/serde-rs"
+          target="_blank">github.com/serde-rs</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Scripting</span><span class="badge">MIT / Unlicense</span></div>
+      <p class="card-what">Boa — motor JavaScript del sistema de macros · <a href="https://github.com/boa-dev/boa"
+          target="_blank">github.com/boa-dev/boa</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Fuentes empaquetadas</span><span class="badge">SIL OFL 1.1 /
+          Bitstream Vera</span></div>
+      <p class="card-what">Liberation, Noto, Selawik, TeX Gyre — fuentes de interfaz y documento (SIL Open Font License
+        1.1)</p>
+      <p class="card-what">DejaVu — fuentes de documento (Bitstream Vera license)</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Phosphor Icons</span><span class="badge">MIT</span></div>
+      <p class="card-what">La iconografía completa de TRAXELIA — caja de herramientas, barra estándar, menús y barras de
+        propiedades (319 iconos, familia Regular embebida en la aplicación).</p>
+      <p class="card-what">Copyright © Phosphor Icons · <a href="https://phosphoricons.com"
+          target="_blank">phosphoricons.com</a> · <a href="https://github.com/phosphor-icons/core"
+          target="_blank">github.com/phosphor-icons/core</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Diccionarios</span><span class="badge">Licencias por
+          idioma</span></div>
+      <p class="card-what">wooorm/dictionaries — listas Hunspell de ortografía, bajo demanda · <a
+          href="https://github.com/wooorm/dictionaries" target="_blank">github.com/wooorm/dictionaries</a></p>
+    </div>
+
+    <p style="margin-top:24px">CreativeCR agradece a cada uno de estos proyectos y a sus contribuidores: su trabajo hace
+      posible TRAXELIA.</p>
+
+    <a class="back" href="../index.html">&#8592; Volver a TRAXELIA</a>
+  </main>
+</body>
+
+</html>

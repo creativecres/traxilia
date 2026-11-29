@@ -1,0 +1,65 @@
+{
+  "id": "./",
+  "name": "TRAXELIA",
+  "short_name": "TRAXELIA",
+  "description": "Professional vector editor in the browser — a CreativeCR product powered by TraceDraw.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0f14",
+  "theme_color": "#0a0f14",
+  "lang": "en",
+  "categories": [
+    "graphics",
+    "productivity"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/x-tdraw": [
+          ".tdraw"
+        ],
+        "application/x-cdr": [
+          ".cdr"
+        ],
+        "image/svg+xml": [
+          ".svg"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ]
+      }
+    }
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-td.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

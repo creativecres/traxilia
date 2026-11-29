@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TRAXELIA — Professional Vector Editor</title>
+  <meta name="description"
+    content="TRAXELIA by CreativeCR — professional vector editor in the browser. Open-source engine inside (see Help > Licenses). Alpha.">
+  <!-- Installable as an app on tablets and desktops (web/manifest.webmanifest,
+       web/sw.js; docs/behavior/web.md, "Installing on a tablet"). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a0f14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TRAXELIA">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-td.png">
+  <!-- The script and the module start downloading together, not the module
+       after the script has run. -->
+  <link rel="modulepreload" href="./tracedraw.js">
+  <link rel="preload" href="./tracedraw_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="./fonts/fonts.json" as="fetch" type="application/json" crossorigin>
+  <link rel="preload" href="./fonts/Arimo-VF.ttf" as="fetch" crossorigin>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0f17;
+    }
+
+    /* A drag with the button held, or a finger held down, is the editor's
+       (a marquee, a move), not the browser's text selection: without this
+       Safari on iPad selected the whole page while dragging on the canvas
+       and offered its callout (#1654). The loading text stays selectable
+       so an error message can be copied. */
+    html,
+    body,
+    canvas#tracedraw {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #loading {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* The canvas keeps clear of a tablet's rounded corners, camera notch
+       and status bar when the page fills the screen as an installed app
+       (viewport-fit=cover): eframe sizes the editor from the canvas's
+       box, so the editor's bars stay where a finger can reach them. */
+    canvas#tracedraw {
+      position: absolute;
+      outline: none;
+      top: env(safe-area-inset-top, 0px);
+      left: env(safe-area-inset-left, 0px);
+      width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    }
+
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-sizing: border-box;
+      overflow: auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #94a3b8;
+      text-align: center;
+      background: #080b1a;
+    }
+
+    #splash {
+      display: block;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      flex: none;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    #loading p {
+      margin: 0;
+      max-width: 640px;
+    }
+
+    #loading .alpha {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: #fbe3b4;
+      color: #6b4500;
+      font-size: 11px;
+      font-weight: 600;
+      vertical-align: 1px;
+    }
+
+    #loading a {
+      color: #0b5cad;
+    }
+
+    #loading .links a {
+      white-space: nowrap;
+    }
+
+    #loading .notice {
+      font-size: 12px;
+      color: #5a6b80;
+    }
+
+    #loading-error {
+      color: #a1260d;
+      font-weight: 600;
+    }
+
+    /* Loading and Body styles responsive to light/dark mode */
+    body.light {
+      background: #e2e8f0;
+    }
+
+    body.light #loading {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    body.light #loading .notice {
+      color: #64748b;
+    }
+
+    /* TRAXELIA brand lockup integrated into the top menu bar (y: 0..24px) */
+    #traxelia-bar-btn {
+      position: fixed;
+      top: 1px;
+      right: 8px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      color: #1e293b;
+      text-decoration: none;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 100;
+      box-sizing: border-box;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      backdrop-filter: blur(4px);
+    }
+      line-height: 1;
+      cursor: pointer;
+      box-sizing: border-box;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      backdrop-filter: blur(4px);
+    }
+
+    #traxelia-bar-btn:hover {
+      background: #ffffff;
+      border-color: #00D6E6;
+      box-shadow: 0 1px 8px rgba(0, 214, 230, 0.35);
+      transform: translateY(-0.5px);
+    }
+
+    body.dark #traxelia-bar-btn {
+      background: rgba(30, 41, 59, 0.7);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+    }
+
+    body.dark #traxelia-bar-btn:hover {
+      background: rgba(15, 23, 42, 0.95);
+      border-color: #00D6E6;
+      box-shadow: 0 1px 8px rgba(0, 214, 230, 0.4);
+    }
+
+    #traxelia-bar-btn .t-mark {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    #traxelia-bar-btn .t-title {
+      display: inline-flex;
+      align-items: baseline;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #0f172a;
+    }
+
+    body.dark #traxelia-bar-btn .t-title {
+      color: #f8fafc;
+    }
+
+    #traxelia-bar-btn .t-x {
+      background: linear-gradient(135deg, #00D6E6, #A855F7, #FF3EC7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0.5px;
+    }
+
+    #traxelia-bar-btn .t-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: #64748b;
+      margin-left: 2px;
+    }
+
+    body.dark #traxelia-bar-btn .t-sub {
+      color: #94a3b8;
+    }
+
+    #traxelia-bar-btn .t-divider {
+      width: 1px;
+      height: 11px;
+      background: rgba(0, 0, 0, 0.15);
+      margin: 0 2px;
+    }
+
+    body.dark #traxelia-bar-btn .t-divider {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    #traxelia-bar-btn .t-cue {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #0284c7;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    body.dark #traxelia-bar-btn .t-cue {
+      color: #38bdf8;
+    }
+
+    #traxelia-bar-btn:hover .t-cue {
+      color: #00D6E6;
+    }
+
+    @media (max-width: 680px) {
+      #traxelia-theme-text {
+        display: none;
+      }
+      #traxelia-bar-btn .t-sub {
+        display: none;
+      }
+      #traxelia-bar-btn .t-divider {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<!-- data-wasm-size: the module's size in bytes and 0.39.0 the version,
+     both filled in by the build (scripts/web/build.sh, CI). -->
+
+<body data-wasm-size="38216583">
+  <canvas id="tracedraw" tabindex="0"></canvas>
+  <!-- TRAXELIA by CreativeCR Brand Button natively incorporated into top gray menu bar -->
+  <a id="traxelia-bar-btn" href="/" target="_top" title="TRAXELIA by CreativeCR — Volver a la página principal">
+    <img src="t-mark.svg" alt="TRAXELIA" class="t-mark" />
+    <span class="t-title">TRA<span class="t-x">X</span>ELIA</span>
+    <span class="t-sub">by CreativeCR</span>
+    <span class="t-divider"></span>
+    <span class="t-cue">&larr; Web</span>
+  </a>
+  <div id="loading">
+    <!-- Official TRAXELIA by CreativeCR Splash Screen -->
+    <svg id="splash" viewBox="0 0 640 380" role="img" aria-label="TRAXELIA is loading">
+      <defs>
+        <linearGradient id="splash-across" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#080B25" />
+          <stop offset="50%" stop-color="#0C1338" />
+          <stop offset="100%" stop-color="#080B25" />
+        </linearGradient>
+        <linearGradient id="splash-down" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#080B25" stop-opacity="0" />
+          <stop offset="1" stop-color="#030514" />
+        </linearGradient>
+        <linearGradient id="splashXGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00D6E6" />
+          <stop offset="50%" stop-color="#A855F7" />
+          <stop offset="100%" stop-color="#FF3EC7" />
+        </linearGradient>
+        <linearGradient id="splashTTop" x1="0%" y1="30%" x2="100%" y2="70%">
+          <stop offset="0%" stop-color="#00D6E6" />
+          <stop offset="38%" stop-color="#3B82FF" />
+          <stop offset="75%" stop-color="#A855F7" />
+          <stop offset="100%" stop-color="#FF3EC7" />
+        </linearGradient>
+        <linearGradient id="splashTStem" x1="20%" y1="0%" x2="80%" y2="100%">
+          <stop offset="0%" stop-color="#00D6E6" />
+          <stop offset="25%" stop-color="#3B82FF" />
+          <stop offset="65%" stop-color="#A855F7" />
+          <stop offset="100%" stop-color="#FF3EC7" />
+        </linearGradient>
+        <filter id="splashGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00D6E6" flood-opacity="0.6" />
+          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#FF3EC7" flood-opacity="0.4" />
+        </filter>
+        <clipPath id="splash-clip">
+          <rect width="640" height="380" rx="16" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#splash-clip)">
+        <rect width="640" height="380" fill="url(#splash-across)" />
+        <rect width="640" height="380" fill="url(#splash-down)" />
+
+        <!-- Glowing Ambient Vector Waves -->
+        <g fill="none">
+          <path d="M435.2 410.4C505.6 114 588.8 437 659.2 182.4" stroke="#00D6E6" stroke-width="2"
+            stroke-opacity="0.25" />
+          <path d="M345.6 -30.4C448 235.6 531.2 -95 659.2 -7.6" stroke="#A855F7" stroke-width="1.8"
+            stroke-opacity="0.2" />
+          <path d="M384 410.4C467.2 7.6 550.4 425.6 659.2 68.4" stroke="#FF3EC7" stroke-width="2.5"
+            stroke-opacity="0.45" />
+        </g>
+
+        <!-- Vector Control Points & Handles -->
+        <g stroke="#fff">
+          <line x1="418.2" y1="271.2" x2="470.3" y2="209.2" stroke-opacity="0.4" stroke-dasharray="3 3" />
+          <line x1="504.4" y1="226.7" x2="585.3" y2="228" stroke-opacity="0.4" stroke-dasharray="3 3" />
+          <g fill="#00D6E6">
+            <circle cx="418.2" cy="271.2" r="4.5" />
+            <circle cx="470.3" cy="209.2" r="4.5" />
+            <circle cx="504.4" cy="226.7" r="4.5" />
+            <circle cx="585.3" cy="228" r="4.5" />
+          </g>
+          <g fill="#0C1033" stroke="#00D6E6" stroke-width="1.5">
+            <rect x="438.9" y="234.8" width="10" height="10" rx="1.5" />
+            <rect x="539.5" y="222" width="10" height="10" rx="1.5" />
+          </g>
+        </g>
+
+        <!-- Official TRAXELIA T Isotype (Foto 3 Construction) -->
+        <g transform="translate(48, 64) scale(0.95)" filter="url(#splashGlow)">
+          <path
+            d="M 45 28 C 45 38, 43 52, 40 66 C 38 76, 35 84, 38 88 C 40 91, 45 91, 48 87 C 52 82, 54 72, 56 60 C 58 48, 60 36, 61 27 C 55 27, 49 27.5, 45 28 Z"
+            fill="url(#splashTStem)" />
+          <path d="M 45 28 C 49 28, 55 28, 61 28 C 60 33, 58 38, 56 42 C 52 40, 48 38, 45 35 Z" fill="#080B25"
+            opacity="0.4" />
+          <path
+            d="M 12 36 L 20 16 C 36 14, 60 14, 82 17 C 88 18, 92 21, 91 25 C 89 29, 83 31, 74 31 C 56 31, 32 32, 12 36 Z"
+            fill="url(#splashTTop)" />
+          <path d="M 21 17 C 36 15, 60 15, 80 18" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"
+            opacity="0.7" />
+        </g>
+
+        <!-- Official Brand Lockup: TRAXELIA by CreativeCR (Foto 3) -->
+        <text x="160" y="115" font-family="Montserrat, system-ui, sans-serif" font-size="44" font-weight="900"
+          fill="#fff" letter-spacing="1">
+          TRA<tspan fill="url(#splashXGrad)">X</tspan>ELIA
+        </text>
+        <line x1="162" y1="130" x2="198" y2="130" stroke="#00D6E6" stroke-width="1.5" stroke-linecap="round" />
+        <text x="204" y="133" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#67E8F9"
+          letter-spacing="0.5">by CreativeCR (creativecr.es)</text>
+        <line x1="384" y1="130" x2="420" y2="130" stroke="#00D6E6" stroke-width="1.5" stroke-linecap="round" />
+
+        <text x="162" y="156" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#94A3B8"
+          letter-spacing="2">
+          PROFESSIONAL VECTOR EDITOR
+        </text>
+
+        <!-- Progress Footer Bar -->
+        <rect y="286" width="640" height="94" fill="#040614" fill-opacity="0.94" />
+        <line x1="0" y1="286" x2="640" y2="286" stroke="#fff" stroke-opacity="0.1" />
+        <text id="loading-status" x="44" y="315" font-size="13" font-weight="600" fill="#E2E8F0">Iniciando
+          TRAXELIA...</text>
+        <rect x="44" y="326" width="552" height="4" rx="2" fill="#fff" fill-opacity="0.12" />
+        <rect id="loading-bar" x="44" y="326" width="0" height="4" rx="2" fill="url(#splashXGrad)" />
+        <text x="44" y="358" font-size="11" font-weight="600" fill="#94A3B8">Un desarrollo oficial de CreativeCR
+          (creativecr.es) · Arquitectura comercial de alta precisión</text>
+        <text x="596" y="358" font-size="11" font-weight="700" fill="#00D6E6" text-anchor="end">v1.0.0 PRO</text>
+      </g>
+      <rect x="0.5" y="0.5" width="639" height="379" rx="16" fill="none" stroke="rgba(255,255,255,0.15)" />
+    </svg>
+
+    <p id="loading-error" role="alert" hidden></p>
+
+    <!-- Clean Branding & Product Information (Foto 3 Brand Identity) -->
+    <div
+      style="max-width: 640px; text-align: center; margin-top: 16px; color: #E2E8F0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;">
+      <p style="font-weight: 800; font-size: 16px; color: #FFFFFF; margin: 0 0 6px 0; letter-spacing: 0.5px;">
+        TRA<span style="color: #00D6E6;">X</span>ELIA <span
+          style="font-size: 11px; font-weight: 800; background: rgba(0,214,230,0.15); border: 1px solid rgba(0,214,230,0.4); color: #00D6E6; padding: 2px 8px; border-radius: 9999px; margin-left: 6px;">v1.0.0
+          PRO</span>
+      </p>
+      <p style="color: #94A3B8; font-size: 13px; line-height: 1.5; margin: 0 0 10px 0;">
+        El arte de imaginar. La libertad de crear.<br />
+        Software profesional de diseño e ilustración vectorial desarrollado por <strong>CreativeCR (<a
+            href="https://creativecr.es" target="_blank"
+            style="color: #00D6E6; text-decoration: none;">creativecr.es</a>)</strong>.
+      </p>
+      <p style="font-size: 11px; color: #64748B; margin: 0;">
+        Para consultar licencias, librerías y componentes integrados, accede al menú <strong>Ayuda &gt; Licencias y
+          Créditos</strong> o visita <a href="licenses/index.html"
+          style="color: #00D6E6; text-decoration: none;">Licencias &amp; Créditos</a>.
+      </p>
+    </div>
+    <script type="module">
+      import init from "./tracedraw.js";
+
+      // Files the system opens with the installed app (its file manager's
+      // Open with, #646; manifest.webmanifest file_handlers): read here and
+      // queued for the editor, which opens each in a tab of its own
+      // (web.rs, take_launched_files). launch_handler focus-existing sends
+      // them to the window already open.
+      window.tracedrawLaunched = [];
+      // The host page can push files into the editor with a TRAXELIA_OPEN
+      // message; they open here like files launched by the OS.
+      window.addEventListener("message", (e) => {
+        const d = e.data;
+        if (d && d.type === "TRAXELIA_OPEN" && d.name && d.bytes) {
+          const bytes = d.bytes instanceof Uint8Array ? d.bytes : new Uint8Array(d.bytes);
+          window.tracedrawLaunched.push({ name: String(d.name), bytes });
+          window.dispatchEvent(new Event("tracedraw-launched"));
+        }
+      });
+      if ("launchQueue" in window) {
+        window.launchQueue.setConsumer(async (params) => {
+          for (const handle of params.files || []) {
+            try {
+              const file = await handle.getFile();
+              const bytes = new Uint8Array(await file.arrayBuffer());
+              window.tracedrawLaunched.push({ name: file.name, bytes });
+            } catch (e) {
+              console.warn("TRAXELIA: a launched file could not be read: " + e);
+            }
+          }
+          window.dispatchEvent(new Event("tracedraw-launched"));
+        });
+      }
+
+      const status = document.getElementById("loading-status");
+      const bar = document.getElementById("loading-bar");
+      const error = document.getElementById("loading-error");
+      const total = Number(document.body.dataset.wasmSize) || 0;
+      // The bar's length at 100 %, in the splash's units.
+      const FULL = 552;
+      const mb = (n) => (n / 1048576).toFixed(1);
+      const say = (text) => { status.textContent = text; };
+      const fill = (fraction) => {
+        bar.setAttribute("width", (FULL * Math.max(0, Math.min(1, fraction))).toFixed(1));
+      };
+
+      // The module, fetched here rather than by init() so the splash can
+      // show how far along it is. The download fills the bar to 90 %; the
+      // start fills the rest. The bytes go on to the browser as they come, in
+      // a response of their own, so that it compiles the module while it
+      // downloads instead of after (init() takes a response and streams it).
+      async function download() {
+        const res = await fetch(new URL("tracedraw_bg.wasm", import.meta.url));
+        if (!res.ok) {
+          throw new Error("the editor could not be downloaded (HTTP " + res.status + ")");
+        }
+        if (!res.body || !res.body.getReader) {
+          return res;
+        }
+        const reader = res.body.getReader();
+        let got = 0;
+        const counted = new ReadableStream({
+          async pull(controller) {
+            const { done, value } = await reader.read();
+            if (done) {
+              say("Preparing the workspace...");
+              fill(0.95);
+              controller.close();
+              return;
+            }
+            got += value.length;
+            if (total) {
+              const pct = Math.min(100, Math.floor((got * 100) / total));
+              fill(0.9 * got / total);
+              say("Loading TRAXELIA: " + mb(got) + " of " + mb(total) + " MB (" + pct + "%)");
+            } else {
+              // Without the size, the bar creeps towards 90 % as the
+              // megabytes come in.
+              fill(0.9 * (1 - Math.exp(-got / 20971520)));
+              say("Loading TRAXELIA: " + mb(got) + " MB");
+            }
+            controller.enqueue(value);
+          },
+          cancel(reason) {
+            return reader.cancel(reason);
+          },
+        });
+        return new Response(counted, { headers: { "Content-Type": "application/wasm" } });
+      }
+
+      async function start() {
+        try {
+          const response = await download();
+          await init({ module_or_path: response });
+        } catch (e) {
+          say("TRAXELIA could not start");
+          bar.setAttribute("fill", "#e0533d");
+          error.textContent = "TRAXELIA could not start: " + e + ". A browser with WebAssembly and WebGL 2 is needed; the desktop app works without one.";
+          error.hidden = false;
+        }
+      }
+
+      // Hook TRAXELIA top bar brand button to navigate back seamlessly
+      const traxBtn = document.getElementById("traxelia-bar-btn");
+      if (traxBtn) {
+        traxBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "TRAXELIA_NAVIGATE", route: "landing" }, "*");
+              return;
+            }
+          } catch (err) { }
+          if (window.top && window.top !== window) {
+            window.top.location.href = "/";
+          } else {
+            window.location.href = "/";
+          }
+        });
+      }
+
+      // Sincronización oficial del tema (Dark / Light) de TRAXELIA
+      function resolveCurrentTheme() {
+        try {
+          const userMode = localStorage.getItem("traxelia_theme");
+          if (userMode === "light" || userMode === "dark") return userMode;
+          if (userMode === "system") {
+            return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+          }
+          const raw = localStorage.getItem("tracedraw.settings");
+          if (raw) {
+            const s = JSON.parse(raw);
+            if (s.theme === "light" || s.theme === "dark") return s.theme;
+          }
+        } catch (e) {}
+        return "dark";
+      }
+
+      let activeTheme = resolveCurrentTheme();
+
+      function applyThemeDOM(theme) {
+        activeTheme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        document.body.classList.remove("light", "dark");
+        document.body.classList.add(theme);
+      }
+
+      applyThemeDOM(activeTheme);
+
+      // Sincronizar en localStorage antes del arranque de WASM
+      try {
+        localStorage.setItem("traxelia_theme", activeTheme);
+        const key = "tracedraw.settings";
+        const raw = localStorage.getItem(key);
+        let s = raw ? JSON.parse(raw) : {};
+        s.theme = activeTheme;
+        s.colored_icons = true;
+        localStorage.setItem(key, JSON.stringify(s));
+      } catch (err) {
+        console.warn("TRAXELIA: preferences error:", err);
+      }
+
+      // Handler para sincronizar preferencias de tema sin recargar la pantalla
+      function updateThemePreferences(nextTheme) {
+        const target = nextTheme || (activeTheme === "dark" ? "light" : "dark");
+        activeTheme = target;
+        try {
+          localStorage.setItem("traxelia_theme", target);
+          const key = "tracedraw.settings";
+          const raw = localStorage.getItem(key);
+          let s = raw ? JSON.parse(raw) : {};
+          s.theme = target;
+          s.colored_icons = true;
+          localStorage.setItem(key, JSON.stringify(s));
+        } catch (err) {}
+        applyThemeDOM(target);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "TRAXELIA_THEME_CHANGED", theme: target }, "*");
+        }
+      }
+
+      // Sincronizar cuando el usuario hace clic en el conmutador inferior de tema en la barra de estado de egui
+      window.addEventListener("pointerup", (e) => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // Botón de tema en status bar inferior derecha: x entre (w - 75) y (w - 20), y entre (h - 32) e (h)
+        if (e.clientX >= w - 75 && e.clientX <= w - 20 && e.clientY >= h - 32) {
+          const next = activeTheme === "dark" ? "light" : "dark";
+          updateThemePreferences(next);
+        }
+      });
+
+      // Escuchar cambios de tema enviados desde la landing page (sin forzar recargas invasivas)
+      window.addEventListener("message", (e) => {
+        if (e.data?.type === "TRAXELIA_SET_THEME") {
+          const next = e.data.theme;
+          if (next === "dark" || next === "light") {
+            activeTheme = next;
+            applyThemeDOM(next);
+            try {
+              localStorage.setItem("traxelia_theme", next);
+              const key = "tracedraw.settings";
+              const raw = localStorage.getItem(key);
+              let s = raw ? JSON.parse(raw) : {};
+              s.theme = next;
+              s.colored_icons = true;
+              localStorage.setItem(key, JSON.stringify(s));
+            } catch (err) {}
+          }
+        }
+      });
+
+      start();
+
+      // Ensure canvas & text input reliably capture keyboard events on click
+      window.addEventListener("pointerdown", () => {
+        const active = document.activeElement;
+        if (!active || (active.tagName !== "INPUT" && active.tagName !== "TEXTAREA")) {
+          const canvas = document.getElementById("tracedraw");
+          if (canvas && active !== canvas) {
+            try { canvas.focus(); } catch (err) {}
+          }
+        }
+      });
+
+      // Sincronización en vivo del tema host <-> editor.
+      // El motor WASM sondea `traxelia_theme` dentro de su bucle de frames,
+      // pero egui solo pinta cuando hay eventos: este vigilante detecta el
+      // cambio y despierta un frame con un evento sintético inofensivo.
+      (function watchHostTheme() {
+        let last = localStorage.getItem("traxelia_theme");
+        const poke = () => {
+          try {
+            const c = document.getElementById("tracedraw");
+            if (c) {
+              const r = c.getBoundingClientRect();
+              c.dispatchEvent(new PointerEvent("pointermove", {
+                clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+                bubbles: true,
+              }));
+            }
+            window.dispatchEvent(new Event("resize"));
+          } catch (e) {}
+        };
+        const sync = () => {
+          const now = localStorage.getItem("traxelia_theme");
+          if (now !== last) {
+            last = now;
+            try {
+              const key = "tracedraw.settings";
+              const raw = localStorage.getItem(key);
+              const s = raw ? JSON.parse(raw) : {};
+              const resolved = resolveCurrentTheme();
+              s.theme = resolved;
+              localStorage.setItem(key, JSON.stringify(s));
+            } catch (e) {}
+            // BISECT: resize-only poke
+            try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+            // Wake one egui frame without touching pointer state: a
+            // modifier-only key press is a no-op for the editor but still
+            // reaches winit and schedules a repaint.
+            try {
+              window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", code: "ShiftLeft" }));
+              window.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift", code: "ShiftLeft" }));
+            } catch (e) {}
+          }
+        };
+        setInterval(sync, 400);
+        window.addEventListener("storage", sync);
+        if (window.matchMedia) {
+          const mql = window.matchMedia("(prefers-color-scheme: light)");
+          const onScheme = () => { if (localStorage.getItem("traxelia_theme") === "system") { last = null; sync(); } };
+          if (mql.addEventListener) mql.addEventListener("change", onScheme);
+          else if (mql.addListener) mql.addListener(onScheme);
+        }
+      })();
+
+      // The service worker (sw.js)
+      if ("serviceWorker" in navigator) {
+        if (window.parent !== window) {
+          // Inside iframe: unregister any nested /td/ service worker to prevent interception
+          navigator.serviceWorker.getRegistrations().then((regs) => {
+            for (const r of regs) {
+              if (r.scope.includes("/td/")) {
+                r.unregister();
+              }
+            }
+          }).catch(() => {});
+        } else {
+          // Standalone PWA
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("sw.js").catch((e) => {
+              console.warn("TRAXELIA: no service worker: " + e);
+            });
+          });
+        }
+      }
+    </script>
+</body>
+
+</html>
