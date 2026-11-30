@@ -238,7 +238,11 @@ fn tracedraw_one(
             },
         };
     };
-    let traced = crate::trace::trace(&img, settings);
+    let raw_traced = crate::trace::trace(&img, settings);
+    let (traced, _report) = super::vector_optimizer::optimize_traced(
+        raw_traced,
+        &super::vector_optimizer::VectorOptimizerConfig::default(),
+    );
     // The width the engine fitted open curves at lives in a
     // thread-local: it is captured here, on the thread that traced.
     let stroke_px = crate::trace::last_stroke_width_px();
@@ -274,14 +278,20 @@ fn run_one(
         None => img,
     };
     match super::vtracer::vectorize_traced(&img, tuning) {
-        Ok(traced) => ItemResult::Traced {
-            index,
-            traced,
-            w,
-            h,
-            // Every VTracer curve is closed: the stroke width is unused.
-            stroke_px: 1.0,
-        },
+        Ok(raw_traced) => {
+            let (traced, _report) = super::vector_optimizer::optimize_traced(
+                raw_traced,
+                &super::vector_optimizer::VectorOptimizerConfig::default(),
+            );
+            ItemResult::Traced {
+                index,
+                traced,
+                w,
+                h,
+                // Every VTracer curve is closed: the stroke width is unused.
+                stroke_px: 1.0,
+            }
+        }
         Err(e) => ItemResult::Failed {
             index,
             error: JobError::failed(e),

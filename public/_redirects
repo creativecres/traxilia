@@ -1,5 +1,7 @@
-/downloads/traxelia-0.39.0-windows-x86_64-portable.zip  /downloads/TRAXELIA-1.0.1-Setup-x64.exe  301!
-/downloads/TRAXELIA-1.0.0-Setup-x64.exe                 /downloads/TRAXELIA-1.0.1-Setup-x64.exe  301!
+/downloads/traxelia-0.39.0-windows-x86_64-portable.zip  /downloads/TRAXELIA-1.2.0-Setup-x64.exe  301!
+/downloads/TRAXELIA-1.0.0-Setup-x64.exe                 /downloads/TRAXELIA-1.2.0-Setup-x64.exe  301!
+/downloads/TRAXELIA-1.0.1-Setup-x64.exe                 /downloads/TRAXELIA-1.2.0-Setup-x64.exe  301!
+/downloads/TRAXELIA-1.1.0-Setup-x64.exe                 /downloads/TRAXELIA-1.2.0-Setup-x64.exe  301!
 /downloads/*                                            /downloads/:splat                        200
 /td/*                                                   /td/:splat                               200
 /*                                                      /index.html                              200

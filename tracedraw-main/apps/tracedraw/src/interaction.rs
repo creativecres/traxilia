@@ -3862,7 +3862,9 @@ impl App {
             self.order(2);
         }
         // The rest of the menu shortcuts.
-        if pressed(Key::P, cmd) {
+        if pressed(Key::P, cmd | Modifiers::SHIFT) {
+            self.command_palette.open();
+        } else if pressed(Key::P, cmd) {
             self.print();
         }
         if pressed(Key::R, cmd) {

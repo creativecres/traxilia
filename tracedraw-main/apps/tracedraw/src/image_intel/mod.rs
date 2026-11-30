@@ -5,9 +5,12 @@
 //! never expose their own UI. See docs/traxelia/beyond/
 //! IMAGE_INTELLIGENCE_ARCHITECTURE.md and IMAGE_INTELLIGENCE_ADAPTER_CONTRACT.md.
 
+pub mod image_classifier;
 pub mod jobs;
 pub mod local_engines;
 pub mod realesrgan;
+pub mod unified_profile;
+pub mod vector_optimizer;
 pub mod vtracer;
 pub mod vtracer_preview;
 
@@ -149,6 +152,23 @@ pub fn vectorize(
             tuning.unwrap_or(&self::vtracer::VTracerTuning::default()),
         )
         .map(VectorOutput::Traced),
+    }
+}
+
+/// Vectorize with the selected engine and immediately apply the TRAXELIA
+/// Vector Optimizer, returning both the cleaned native curves and the
+/// before/after optimization report.
+pub fn vectorize_optimized(
+    img: &RgbaImage,
+    engine: VectorEngine,
+    settings: &Settings,
+    tuning: Option<&self::vtracer::VTracerTuning>,
+    optimizer_cfg: &self::vector_optimizer::VectorOptimizerConfig,
+    cancel: Option<&trace::Cancel>,
+) -> Result<(Vec<Traced>, self::vector_optimizer::OptimizationReport), String> {
+    match vectorize(img, engine, settings, tuning, cancel)? {
+        VectorOutput::Traced(items) => Ok(self::vector_optimizer::optimize_traced(items, optimizer_cfg)),
+        VectorOutput::Svg(_) => Err("optimizer requires native Traced output".to_string()),
     }
 }
 

@@ -930,6 +930,24 @@ impl App {
         self.begin_shaping(op, source, target);
     }
 
+    /// TRAXELIA CutContour (Trace Cut): creates a clean outer boundary
+    /// stroke around the selected objects styled as a standard vinyl / DTF /
+    /// laser cut line (no fill, magenta `#FF00FF`, `0.1 mm` hairline).
+    pub fn create_cut_contour(&mut self) {
+        if self.selection.is_empty() {
+            self.status = "Selecciona uno o más objetos para crear un Contorno de Corte (CutContour).".into();
+            return;
+        }
+        let rev_before = self.engine.revision();
+        self.shaping(Shaping::Boundary);
+        if self.engine.revision() != rev_before {
+            self.apply_fill(tracedraw_core::Fill::None);
+            self.apply_outline_color(Some(tracedraw_core::Color::rgb8(255, 0, 255)));
+            self.apply_outline_width(0.1);
+            self.status = "Contorno de Corte (CutContour #FF00FF · 0.1 mm) creado.".into();
+        }
+    }
+
     /// Start an operation: with two or more objects selected it runs at
     /// once (the last selected the target); Weld, Trim and Intersect with
     /// one selected wait for a click on the target, the selected object

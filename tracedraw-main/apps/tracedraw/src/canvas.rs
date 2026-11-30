@@ -77,6 +77,75 @@ fn seg_dist(a: Point, b: Point, p: Point) -> f64 {
 }
 
 /// The page on screen, snapped to whole pixels.
+/// TRAXELIA Canvas Rotation HUD — live floating degree badge (°) and visual arc
+/// drawn directly on the canvas whenever the user rotates text or any object.
+fn draw_rotation_angle_hud(app: &App, painter: &Painter) {
+    let Drag::Rotate {
+        center,
+        start_angle,
+        current_angle,
+        ..
+    } = &app.drag
+    else {
+        return;
+    };
+
+    let pivot = app.view.to_screen(*center);
+    let mut deg = (current_angle - start_angle).to_degrees();
+    deg = (deg + 180.0).rem_euclid(360.0) - 180.0;
+    let label = if deg > 0.05 {
+        format!("+{deg:.1}°")
+    } else if deg < -0.05 {
+        format!("{deg:.1}°")
+    } else {
+        "0.0°".to_string()
+    };
+
+    // Draw subtle visual rotation arc around the pivot
+    let r_px = 34.0_f32;
+    let steps = 20usize;
+    let delta = current_angle - start_angle;
+    if delta.abs() > 0.01 {
+        let mut pts = Vec::with_capacity(steps + 1);
+        for i in 0..=steps {
+            let a = start_angle + delta * (i as f64 / steps as f64);
+            // Screen Y points down while page Y points up
+            pts.push(Pos2::new(
+                pivot.x + r_px * (a.cos() as f32),
+                pivot.y - r_px * (a.sin() as f32),
+            ));
+        }
+        painter.add(egui::Shape::line(
+            pts,
+            EStroke::new(2.0, Color32::from_rgb(0, 214, 230)),
+        ));
+    }
+
+    // Pivot crosshair dot
+    painter.circle_filled(pivot, 3.5, Color32::from_rgb(255, 62, 199));
+
+    // Floating degree pill near the pointer (or above the pivot)
+    let anchor = painter
+        .ctx()
+        .pointer_hover_pos()
+        .map(|p| Pos2::new(p.x + 18.0, p.y - 24.0))
+        .unwrap_or_else(|| Pos2::new(pivot.x, pivot.y - 46.0));
+
+    let font = egui::FontId::proportional(13.0);
+    let galley = painter.layout_no_wrap(label, font, Color32::WHITE);
+    let pad = egui::Vec2::new(9.0, 4.0);
+    let pill_rect = ERect::from_center_size(anchor, galley.size() + pad * 2.0);
+
+    painter.rect_filled(pill_rect, 6.0, Color32::from_rgba_unmultiplied(8, 11, 37, 235));
+    painter.rect_stroke(
+        pill_rect,
+        6.0,
+        EStroke::new(1.2, Color32::from_rgb(0, 214, 230)),
+        egui::StrokeKind::Outside,
+    );
+    painter.galley(pill_rect.min + pad, galley, Color32::WHITE);
+}
+
 pub fn page_screen_rect(app: &App) -> ERect {
     let r = app.view.rect_to_screen(app.page_rect());
     ERect::from_min_max(r.min.round(), r.max.round())
@@ -112,6 +181,7 @@ pub fn draw_canvas(app: &App, painter: &Painter, rect: ERect) {
         Some(t) => draw_transform_outline(app, painter, t),
         None => draw_selection(app, painter, None),
     }
+    draw_rotation_angle_hud(app, painter);
     draw_table_cells(app, painter);
     crate::table_tool::draw_table_drag(app, painter);
     crate::variable_outline::draw_width_nodes(app, painter);

@@ -23,6 +23,7 @@ pub mod clip_bar;
 pub mod color_docker;
 pub mod color_management;
 pub mod color_picker;
+pub mod command_palette;
 pub mod comments_docker;
 pub mod connector_bar;
 pub mod context;
@@ -287,6 +288,7 @@ pub fn root(app: &mut App, ui: &mut Ui) {
 /// focused field passes the focus on as usual.
 fn keep_tab_on_the_drawing(app: &App, ctx: &egui::Context) {
     if app.show_welcome
+        || app.command_palette.open
         || !matches!(app.dialog, crate::ui::dialogs::Dialog::None)
         || app.macros.modal()
         || ctx.memory(|m| m.focused()).is_some()
@@ -666,6 +668,7 @@ fn root_frame(app: &mut App, ui: &mut Ui) {
             .frame(Frame::new().fill(Tokens::panel()))
             .show(ui, |ui| welcome::welcome_screen(app, ui));
         dialogs::show(app, &ctx);
+    command_palette::show(app, &ctx);
         return;
     }
     // The Welcome Screen closed and no drawing open: an empty workspace.
@@ -674,6 +677,7 @@ fn root_frame(app: &mut App, ui: &mut Ui) {
             .frame(Frame::new().fill(Tokens::panel()))
             .show(ui, |_| {});
         dialogs::show(app, &ctx);
+    command_palette::show(app, &ctx);
         return;
     }
     if app.page_sorter && !app.multipage {
@@ -681,6 +685,7 @@ fn root_frame(app: &mut App, ui: &mut Ui) {
             .frame(Frame::new().fill(Tokens::panel()))
             .show(ui, |ui| preview::page_sorter(app, ui));
         dialogs::show(app, &ctx);
+    command_palette::show(app, &ctx);
         return;
     }
 
@@ -703,6 +708,7 @@ fn root_frame(app: &mut App, ui: &mut Ui) {
         crate::perspective_draw::show_bar(app, &ctx);
     }
     dialogs::show(app, &ctx);
+    command_palette::show(app, &ctx);
     // A change this frame made to a master shows on its clones at once.
     let before = app.engine.revision();
     app.sync_object_clones();

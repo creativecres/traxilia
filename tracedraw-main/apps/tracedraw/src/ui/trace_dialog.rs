@@ -69,6 +69,12 @@ pub struct TraceState {
     /// interface units (converted to mm when it runs); 0 asks for the
     /// selection's own tolerance on first show.
     pub optimize_tolerance: f64,
+    /// TRAXELIA Unified 8-Control Intelligent Profile.
+    pub unified: crate::image_intel::unified_profile::UnifiedTraceControls,
+    /// Latest Smart Image Analysis result for the selected bitmap.
+    pub analysis: Option<crate::image_intel::image_classifier::ImageAnalysis>,
+    /// Whether Vector Optimizer runs automatically after tracing.
+    pub auto_optimize_vectors: bool,
 }
 
 impl TraceState {
@@ -95,6 +101,9 @@ impl TraceState {
             restore_model: "realesrgan-x4plus".to_string(),
             stage: Stage::Vectorize,
             optimize_tolerance: 0.0,
+            unified: crate::image_intel::unified_profile::UnifiedTraceControls::default(),
+            analysis: None,
+            auto_optimize_vectors: true,
         }
     }
 
@@ -1012,9 +1021,133 @@ fn engines_section(app: &mut App, ui: &mut Ui, st: &mut TraceState) {
     ));
 }
 
+/// TRAXELIA Smart Image Analysis + Unified 8-Control Intelligent Panel.
+fn traxelia_smart_section(app: &mut App, ui: &mut Ui, st: &mut TraceState) {
+    use crate::image_intel::image_classifier::classify_image;
+    use crate::image_intel::unified_profile::{RegionMode, UnifiedTraceControls};
+
+    egui::CollapsingHeader::new(
+        egui::RichText::new("TRAXELIA Smart Analysis & 8 Controles")
+            .strong()
+            .color(egui::Color32::from_rgb(0, 214, 230)),
+    )
+    .id_salt("traxelia_smart_8_controls")
+    .default_open(true)
+    .show(ui, |ui| {
+        ui.horizontal(|ui| {
+            if ui
+                .button("Analizar y Auto-Configurar")
+                .on_hover_text(
+                    "Detecta automáticamente si es Logo, Ilustración, Line Art o Fotografía y ajusta los 8 controles + motor óptimo.",
+                )
+                .clicked()
+            {
+                if let Some((_id, _rot, bytes)) = selected_bitmap(app) {
+                    if let Some(img) = crate::bitmap_fx::decode(&bytes) {
+                        let res = classify_image(&img);
+                        let controls = UnifiedTraceControls::from_analysis(&res);
+                        st.engine = res.recommended_engine;
+                        st.preset = res.recommended_preset;
+                        st.unified = controls;
+                        st.settings = controls.to_tracedraw_settings(&st.settings);
+                        st.vtracer = controls.to_vtracer_tuning();
+                        st.analysis = Some(res);
+                        st.commit();
+                    }
+                }
+            }
+            ui.checkbox(&mut st.auto_optimize_vectors, "Vector Optimizer");
+            if ui
+                .button(
+                    egui::RichText::new("✂ CutContour")
+                        .size(11.0)
+                        .color(egui::Color32::from_rgb(255, 62, 199)),
+                )
+                .on_hover_text("Crea un Contorno de Corte exterior (#FF00FF · 0.1 mm) alrededor de la selección para vinilo, DTF o láser")
+                .clicked()
+            {
+                app.create_cut_contour();
+            }
+        });
+
+        if let Some(a) = &st.analysis {
+            ui.label(
+                egui::RichText::new(format!(
+                    "Detectado: {} ({:.0}%) · {} colores{}",
+                    a.kind.label_es(),
+                    a.confidence * 100.0,
+                    a.quantized_colors,
+                    if a.recommend_esrgan {
+                        " · Sugerido: Real-ESRGAN"
+                    } else {
+                        ""
+                    }
+                ))
+                .size(11.0)
+                .color(egui::Color32::from_rgb(168, 85, 247)),
+            );
+        }
+
+        let mut changed = false;
+        let mut s_row = |ui: &mut Ui, label: &str, val: &mut f32| {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(label).size(11.0));
+                if ui.add(egui::Slider::new(val, 0.0..=100.0).show_value(true)).changed() {
+                    changed = true;
+                }
+            });
+        };
+
+        s_row(ui, "1. Color Intelligence", &mut st.unified.color_intelligence);
+        s_row(ui, "2. Detail Preservation", &mut st.unified.detail_preservation);
+        s_row(ui, "3. Noise Reduction", &mut st.unified.noise_reduction);
+        s_row(ui, "4. Curve Smoothing", &mut st.unified.curve_smoothing);
+        s_row(ui, "5. Node Optimization", &mut st.unified.node_optimization);
+        s_row(ui, "6. Edge Precision", &mut st.unified.edge_precision);
+
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("7. Region Detection").size(11.0));
+            let modes = [
+                RegionMode::Auto,
+                RegionMode::FlatRegions,
+                RegionMode::Watershed,
+                RegionMode::LineArt,
+            ];
+            if combo(ui, "trax_region_mode", 130.0, &mut st.unified.region_detection, &modes, |m| {
+                match m {
+                    RegionMode::Auto => "Auto",
+                    RegionMode::FlatRegions => "Regiones Planas",
+                    RegionMode::Watershed => "Watershed",
+                    RegionMode::LineArt => "Line Art",
+                }
+                .to_string()
+            }) {
+                changed = true;
+            }
+        });
+
+        if ui
+            .checkbox(
+                &mut st.unified.transparency_preservation,
+                "8. Transparency Preservation",
+            )
+            .changed()
+        {
+            changed = true;
+        }
+
+        if changed {
+            st.settings = st.unified.to_tracedraw_settings(&st.settings);
+            st.vtracer = st.unified.to_vtracer_tuning();
+        }
+    });
+    before_after::rule(ui);
+}
+
 fn settings_tab(app: &mut App, ui: &mut Ui, st: &mut TraceState) {
     let prefs = app.settings.tracing.clone();
     let w = 180.0;
+    traxelia_smart_section(app, ui, st);
     engines_section(app, ui, st);
     egui::Grid::new("trace_type_grid")
         .num_columns(2)

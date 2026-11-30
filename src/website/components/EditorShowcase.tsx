@@ -77,13 +77,14 @@ export const EditorShowcase: React.FC = () => {
               Un entorno profesional con motor de curvas Bézier real, reglas en mm/pulgadas y snapping preciso — en español e inglés, entre 18 idiomas.
             </p>
 
-            {/* 4 Feature Checkmark Points (Matching Foto 2 Exactly) */}
+            {/* 5 Feature Checkmark Points */}
             <div className="space-y-3 mb-6 w-full max-w-md">
               {[
-                'Edición de nodos y curvas Bézier',
-                'Abre .cdr .ai .eps .psd .pdf y más',
-                'Vectorización de mapas de bits integrada',
-                'Capas, páginas, CMYK y exportación PDF/SVG',
+                'Vector Optimizer + Smart Image Analysis (< 20 ms)',
+                '8 Controles Inteligentes y HUD de rotación (°)',
+                'Edición de nodos, curvas Bézier y efectos dinámicos',
+                'Abre .cdr .ai .eps .psd .pdf y exporta PDF/SVG/CMYK',
+                'App nativa Windows con Auto-Updater y puente Real-ESRGAN',
               ].map((text, i) => (
                 <div key={i} className="flex items-center gap-3 text-left">
                   <div className="h-5 w-5 rounded-full bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center shrink-0 shadow-sm">

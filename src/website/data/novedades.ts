@@ -1,15 +1,100 @@
 // TRAXELIA release notes. Each entry is one published update: a version
-// label, an optional date and the changes it shipped, in Spanish.
+// label, an optional date, optional featured highlights and the changes it shipped, in Spanish.
+export interface NovedadHighlight {
+  tag: string;
+  title: string;
+  description: string;
+}
+
 export interface Novedad {
   version: string;
+  badge?: string;
   date?: string;
+  highlights?: NovedadHighlight[];
   items: string[];
 }
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: 'En el editor',
-    date: 'Actualización en curso',
+    version: 'TRAXELIA v1.2.0 — Productividad Pro, CutContour y Command Palette',
+    badge: 'Última versión',
+    date: '30 de noviembre de 2026',
+    highlights: [
+      {
+        tag: 'Command Palette',
+        title: 'Buscador rápido de comandos (Ctrl+Shift+P)',
+        description:
+          'Lanza cualquier herramienta, acción de Pathfinder, panel o flujo de trazado desde el teclado con búsqueda difusa bilingüe y tolerancia a errores tipográficos.',
+      },
+      {
+        tag: 'CutContour · Vinilo y DTF',
+        title: 'Contorno de Corte en 1 clic (#FF00FF)',
+        description:
+          'Genera automáticamente un contorno exterior limpio en magenta CutContour (0.1 mm, sin relleno) directo desde el diálogo de trazado o Command Palette.',
+      },
+      {
+        tag: 'Desktop Avanzado',
+        title: 'Instalador Real-ESRGAN bajo demanda + Edit Bitmap',
+        description:
+          'Descarga el paquete Real-ESRGAN desde TRAXELIA Desktop sin inflar el instalador base y abre cualquier mapa de bits en tu editor externo favorito.',
+      },
+      {
+        tag: 'Flujo Completo',
+        title: 'Pathfinder, rueda en contornos y texto vertical',
+        description:
+          'Acceso directo en barra de propiedades a Soldar/Recortar/Intersecar/Boundary, ajuste de grosor con la rueda del mouse, alineación vertical de texto y preservación de efectos al desagrupar.',
+      },
+    ],
+    items: [
+      'TRAXELIA Command Palette (Ctrl+Shift+P): paleta de comandos flotante con navegación por teclado, 40+ acciones y búsqueda tolerante a errores tipográficos en español e inglés.',
+      'Contorno de Corte (CutContour): botón ✂ CutContour en el diálogo de trazado y en Command Palette para generar líneas de corte exterior (#FF00FF · 0.1 mm) listas para vinilo, DTF y corte láser.',
+      'Repetir Último Trazado (1 clic): accesible al instante desde Command Palette y el menú Mapas de bits > Trazar.',
+      'Instalación bajo demanda de Real-ESRGAN (`install_realesrgan_pack`) y puente nativo Edit Bitmap (`edit_bitmap_external`) integrados en TRAXELIA Desktop.',
+      'Suite completa de precisión verificada: Pathfinder + Boundary en barra de propiedades, grosor de contorno con rueda del mouse, alineación vertical en cajas de texto y preservación de efectos al desagrupar.',
+    ],
+  },
+  {
+    version: 'TRAXELIA v1.1.0 — Motor de Vectorización Inteligente',
+    date: '30 de noviembre de 2026',
+    highlights: [
+      {
+        tag: 'Vector Optimizer',
+        title: 'Geometría limpia lista para producción',
+        description:
+          'Post-procesamiento automático que elimina nodos redundantes (RDP), micro-ruido y duplicados, unifica colores en CIE Lab ΔE y reconstruye círculos, elipses y rectángulos preservando agujeros y transparencias.',
+      },
+      {
+        tag: 'Smart Image Analysis',
+        title: 'Reconocimiento automático en < 20 ms',
+        description:
+          'Analiza la imagen al instante para detectar si es Logotipo, Ilustración, Line Art o Fotografía y aplica el flujo ideal con 1 clic en «Analizar y Auto-Configurar».',
+      },
+      {
+        tag: '8 Controles + HUD °',
+        title: 'Control profesional y rotación exacta',
+        description:
+          '8 controles unificados (Color, Detalle, Ruido, Suavizado, Nodos, Bordes, Regiones y Transparencia) más un HUD visual en el lienzo que muestra el ángulo exacto en grados (°) al rotar texto u objetos.',
+      },
+      {
+        tag: 'Windows Nativo',
+        title: 'Instalador en español, Auto-Updater y Real-ESRGAN',
+        description:
+          'Instalador Windows 100% offline con fuentes embebidas, actualizaciones automáticas firmadas con Ed25519, asociación .trx/.tdraw y puente nativo para restaurar imágenes con Real-ESRGAN.',
+      },
+    ],
+    items: [
+      'Vector Optimizer integrado en TRAXELIA Trace y VTracer: reduce drásticamente la cantidad de nodos y formas innecesarias sin deformar el diseño original.',
+      'Smart Image Analysis (< 20 ms): recomienda automáticamente la configuración óptima según el tipo de imagen (Logotipo, Ilustración, Line Art o Fotografía) manteniendo control total para ajustar cada parámetro.',
+      '8 Controles Inteligentes Unificados en el diálogo de trazado: Color Intelligence, Detail Preservation, Noise Reduction, Curve Smoothing, Node Optimization, Edge Precision, Region Detection y Transparency Preservation.',
+      'HUD visual de rotación en el lienzo (°): al girar texto o cualquier objeto aparece un arco guía cian, pivote magenta y una pastilla flotante con los grados exactos en tiempo real.',
+      'Puente nativo Real-ESRGAN en TRAXELIA Desktop: permite restaurar y ampliar imágenes localmente antes de vectorizar cuando el motor está disponible en el equipo.',
+      'TRAXELIA Desktop v1.1.0 con Auto-Updater Ed25519: las copias instaladas en Windows detectan nuevas versiones automáticamente, verifican la firma criptográfica y actualizan en 1 clic.',
+      'Iconografía oficial TRAXELIA de 4 colores en barra de herramientas, favicon e instalador nativo de Windows.',
+    ],
+  },
+  {
+    version: 'v1.0.x — En el editor',
+    date: 'Lanzamiento base',
     items: [
       'Patrones paramétricos: Objeto › Patrón crea repeticiones lineales, radiales y en cuadrícula de un símbolo; la disposición se edita en vivo desde el panel de Símbolos y la master editada llega a todas las copias.',
       'Símbolos completos: crear, insertar, renombrar, editar la definición en el sitio (Finalizar/Cancelar), actualizar la master, reemplazar instancias por otro símbolo, duplicar como variante independiente y guardarlos en el Shelf como biblioteca.',

@@ -70,6 +70,78 @@ export const StudioFrame: React.FC<StudioFrameProps> = ({ onBackToLanding }) => 
           }
         }
       }
+      // Native Tauri Real-ESRGAN sidecar bridge for WASM studio
+      const internals = (window as unknown as {
+        __TAURI_INTERNALS__?: {
+          invoke: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
+        };
+      }).__TAURI_INTERNALS__;
+      if (e.data?.type === 'TRAXELIA_ESRGAN_STATUS' && internals?.invoke) {
+        void internals.invoke('check_realesrgan_status').then((status) => {
+          frameRef.current?.contentWindow?.postMessage(
+            { type: 'TRAXELIA_ESRGAN_STATUS_RESULT', requestId: e.data.requestId, status },
+            '*'
+          );
+        });
+      }
+      if (e.data?.type === 'TRAXELIA_ESRGAN_RESTORE' && internals?.invoke) {
+        void internals
+          .invoke('run_realesrgan_restore', {
+            pngBase64: e.data.pngBase64,
+            model: e.data.model || 'realesrgan-x4plus',
+          })
+          .then((result) => {
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'TRAXELIA_ESRGAN_RESTORE_RESULT', requestId: e.data.requestId, result },
+              '*'
+            );
+          })
+          .catch((err) => {
+            frameRef.current?.contentWindow?.postMessage(
+              {
+                type: 'TRAXELIA_ESRGAN_RESTORE_RESULT',
+                requestId: e.data.requestId,
+                error: String(err),
+              },
+              '*'
+            );
+          });
+      }
+      if (e.data?.type === 'TRAXELIA_ESRGAN_INSTALL' && internals?.invoke) {
+        void internals
+          .invoke('install_realesrgan_pack', { url: e.data.url ?? null })
+          .then((status) => {
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'TRAXELIA_ESRGAN_INSTALL_RESULT', requestId: e.data.requestId, status },
+              '*'
+            );
+          })
+          .catch((err) => {
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'TRAXELIA_ESRGAN_INSTALL_RESULT', requestId: e.data.requestId, error: String(err) },
+              '*'
+            );
+          });
+      }
+      if (e.data?.type === 'TRAXELIA_EDIT_BITMAP' && internals?.invoke) {
+        void internals
+          .invoke('edit_bitmap_external', {
+            pngBase64: e.data.pngBase64,
+            name: e.data.name ?? null,
+          })
+          .then((filePath) => {
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'TRAXELIA_EDIT_BITMAP_RESULT', requestId: e.data.requestId, filePath },
+              '*'
+            );
+          })
+          .catch((err) => {
+            frameRef.current?.contentWindow?.postMessage(
+              { type: 'TRAXELIA_EDIT_BITMAP_RESULT', requestId: e.data.requestId, error: String(err) },
+              '*'
+            );
+          });
+      }
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);

@@ -49,3 +49,5 @@ deploy-*.zip
 
 # Tauri build artifacts
 src-tauri/target/
+public/downloads/*.exe
+public/downloads/*.msi

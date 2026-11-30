@@ -18,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEditor, onOpenDownload }) 
     { label: 'Características', href: '#editor-showcase' },
     { label: 'Galería', href: '#galeria' },
     { label: 'Recursos', href: '#proceso' },
-    { label: 'Novedades', href: '#cta-final' },
+    { label: 'Novedades', href: '#novedades', isNew: true },
   ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -109,7 +109,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEditor, onOpenDownload }) 
                   : 'text-slate-700 hover:text-[#0C1033]'
                 }`}
             >
-              {link.label}
+              <span className="inline-flex items-center gap-1.5">
+                {link.label}
+                {link.isNew && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(0,214,230,0.9)] animate-pulse"
+                    title="Nuevo en v1.1.0"
+                  />
+                )}
+              </span>
               {idx === 0 && (
                 <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500" />
               )}

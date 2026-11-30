@@ -1686,6 +1686,8 @@ pub struct App {
     pub mixer_color: Color,
     /// The Color docker's views, hue and palette.
     pub color_docker: crate::ui::color_docker::ColorDockerState,
+    /// TRAXELIA Command Palette (`Ctrl+Shift+P`).
+    pub command_palette: crate::ui::command_palette::CommandPaletteState,
     pub lens_synced_to: Option<ShapeId>,
     /// The object whose bevel the Bevel panel last took its settings from.
     pub bevel_synced_to: Option<ShapeId>,
@@ -2838,6 +2840,7 @@ impl App {
             color_model: 1,
             mixer_color: Color::cmyk_pct(0.0, 0.0, 0.0, 100.0),
             color_docker: Default::default(),
+            command_palette: Default::default(),
             lens_synced_to: None,
             bevel_synced_to: None,
             pending_blend_path: false,

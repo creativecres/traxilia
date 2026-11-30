@@ -1,0 +1,11 @@
+{
+  "version": "1.2.0",
+  "notes": "TRAXELIA v1.2.0 — Productividad Pro, CutContour y Command Palette:\n• TRAXELIA Command Palette (Ctrl+Shift+P) con búsqueda difusa bilingüe y tolerancia a errores tipográficos (40+ acciones)\n• Contorno de Corte (CutContour #FF00FF · 0.1 mm) en 1 clic desde el diálogo de trazado y Command Palette\n• Repetir Último Trazado (1 clic), Pathfinder + Boundary en barra de propiedades, grosor de contorno con rueda del mouse, alineación vertical de texto y preservación de efectos al desagrupar\n• Instalación bajo demanda de Real-ESRGAN (install_realesrgan_pack) y puente Edit Bitmap en TRAXELIA Desktop",
+  "pub_date": "2026-11-30T13:08:30Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSVFE0UlFuREh4VXoybTB1NThkTE5VR0NqRDZyRnJaaFhLSW5hOHNSdVlvdkthcHNVM1Z3VUpEN2svem43TGlmdjIzRVNpaVU5aThoT3FadVNMRXZWdkxpTlAzeGlseEFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MDQ0MTA5CWZpbGU6VFJBWEVMSUEtMS4yLjAtU2V0dXAteDY0LmV4ZQp0RWFmTTZsWkg3MWl2TUNZdWNtbHc3dGZ1MURMUXhwRUFvV1B6TFdqZVBDVWNkdXNaV0ZTa01jZHNsQlFlR3VGWnhQcVhGN3pHVldwUGZXVnNvK2xDUT09Cg==",
+      "url": "https://traxelia.creativecr.es/downloads/TRAXELIA-1.2.0-Setup-x64.exe"
+    }
+  }
+}

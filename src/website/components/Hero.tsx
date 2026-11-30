@@ -76,11 +76,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEditor, onExploreFeatures }) =
       icon: <Layers className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400" />,
     },
     {
-      label: 'Vectoriza Mapas de Bits',
+      label: 'Vectorización IA + Optimizer',
       icon: <ImageIcon className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400" />,
     },
     {
-      label: 'Web + Windows Nativo',
+      label: 'Web + Windows v1.2.0',
       icon: <Monitor className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-400" />,
     },
   ];
@@ -164,18 +164,37 @@ export const Hero: React.FC<HeroProps> = ({ onOpenEditor, onExploreFeatures }) =
           {/* Left Column: Headlines, CTA, Capabilities */}
           <div className="lg:col-span-7 flex flex-col justify-center z-10 text-center lg:text-left items-center lg:items-start">
 
-            {/* Top Sub-Tag */}
-            <div className="mb-4">
-              <span
-                className={`text-xs sm:text-xs font-black tracking-[0.25em] uppercase ${isDark ? 'text-cyan-300' : 'text-cyan-700'
-                  }`}
+            {/* Top Sub-Tag + What's New v1.1.0 Pill */}
+            <div className="mb-4 flex flex-col items-center lg:items-start gap-2.5">
+              <a
+                href="#novedades"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById('novedades')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={`group inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] sm:text-xs font-bold transition-all duration-200 hover:scale-[1.02] ${
+                  isDark
+                    ? 'border-cyan-400/35 bg-cyan-500/10 text-cyan-200 hover:border-cyan-300/70 hover:bg-cyan-500/20'
+                    : 'border-cyan-600/30 bg-cyan-50 text-cyan-800 hover:border-cyan-600/60 hover:bg-cyan-100/80 shadow-sm'
+                }`}
               >
-                PROFESSIONAL VECTOR EDITOR
-              </span>
-              <span className={`block mt-1.5 text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'
-                }`}>
-                Design beyond the lines.
-              </span>
+                <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#00D6E6] to-[#FF3EC7] animate-pulse" />
+                <span>Qué hay de nuevo en v1.2.0 · Command Palette + CutContour + Vector Optimizer</span>
+                <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+
+              <div>
+                <span
+                  className={`text-xs sm:text-xs font-black tracking-[0.25em] uppercase ${isDark ? 'text-cyan-300' : 'text-cyan-700'
+                    }`}
+                >
+                  PROFESSIONAL VECTOR EDITOR
+                </span>
+                <span className={`block mt-1 text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase ${isDark ? 'text-slate-400' : 'text-slate-500'
+                  }`}>
+                  Design beyond the lines.
+                </span>
+              </div>
             </div>
 
             {/* Main Headline: geometric wordmark, letters slice on hover,

@@ -145,14 +145,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenEditor }) => {
               Flujo de Trabajo
             </a>
             <a
-              href="#cta-final"
+              href="#novedades"
               className={`transition-colors font-medium ${
                 isDark
                   ? 'text-slate-200 hover:text-[#00D6E6]'
                   : 'text-slate-700 hover:text-cyan-700'
               }`}
             >
-              Evolución y Novedades
+              Qué hay de nuevo (v1.2.0)
             </a>
           </div>
 
