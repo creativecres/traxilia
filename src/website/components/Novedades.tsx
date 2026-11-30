@@ -137,7 +137,7 @@ export const Novedades: React.FC = () => {
               }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            v1.2.0 disponible en Web y Desktop
+            v1.3.0 disponible en Web y Desktop
           </span>
         </div>
 

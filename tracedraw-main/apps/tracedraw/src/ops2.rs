@@ -2546,6 +2546,21 @@ impl App {
         settings: &crate::trace::Settings,
         tuning: &crate::image_intel::vtracer::VTracerTuning,
     ) {
+        self.vectorize_bitmaps_vtracer_async_with_opt(
+            ctx,
+            settings,
+            tuning,
+            crate::image_intel::vector_optimizer::VectorOptimizerConfig::default(),
+        );
+    }
+
+    pub fn vectorize_bitmaps_vtracer_async_with_opt(
+        &mut self,
+        ctx: &egui::Context,
+        settings: &crate::trace::Settings,
+        tuning: &crate::image_intel::vtracer::VTracerTuning,
+        optimizer_cfg: crate::image_intel::vector_optimizer::VectorOptimizerConfig,
+    ) {
         use crate::image_intel::jobs::{self, PendingItem, VtracerItem};
         let bitmaps = self.bitmap_shapes();
         if bitmaps.is_empty() {
@@ -2586,7 +2601,7 @@ impl App {
         } else {
             None
         };
-        let job = jobs::spawn_vtracer(items, bg, tuning.clone());
+        let job = jobs::spawn_vtracer(items, bg, tuning.clone(), optimizer_cfg);
         let total = job.total;
         self.image_job = Some(jobs::State {
             job,
@@ -2620,6 +2635,21 @@ impl App {
         settings: &crate::trace::Settings,
         prov: crate::image_intel::Provenance,
     ) {
+        self.vectorize_bitmaps_tracedraw_async_with_opt(
+            ctx,
+            settings,
+            prov,
+            crate::image_intel::vector_optimizer::VectorOptimizerConfig::default(),
+        );
+    }
+
+    pub fn vectorize_bitmaps_tracedraw_async_with_opt(
+        &mut self,
+        ctx: &egui::Context,
+        settings: &crate::trace::Settings,
+        prov: crate::image_intel::Provenance,
+        optimizer_cfg: crate::image_intel::vector_optimizer::VectorOptimizerConfig,
+    ) {
         use crate::image_intel::jobs::{self, PendingItem, VtracerItem};
         let bitmaps = self.bitmap_shapes();
         if bitmaps.is_empty() {
@@ -2647,7 +2677,7 @@ impl App {
         if items.is_empty() {
             return;
         }
-        let job = jobs::spawn_tracedraw(items, settings.clone());
+        let job = jobs::spawn_tracedraw(items, settings.clone(), optimizer_cfg);
         let total = job.total;
         self.image_job = Some(jobs::State {
             job,
@@ -2732,11 +2762,71 @@ impl App {
         }
     }
 
+    /// Poll desktop sidecar bridge results (e.g. Real-ESRGAN restore via Tauri)
+    /// and apply them onto the matching bitmap shape in one undo step.
+    pub fn poll_desktop_bridge(&mut self) {
+        let Some((raw_id, png, model)) = crate::image_intel::desktop::take_restore_result() else {
+            return;
+        };
+        let Some(img) = crate::bitmap_fx::decode(&png) else {
+            self.status = "Real-ESRGAN devolvió un PNG ilegible.".into();
+            return;
+        };
+        let (w, h) = img.dimensions();
+        let target = self
+            .doc()
+            .find_shape(tracedraw_core::ShapeId(raw_id))
+            .and_then(|s| match s.kind {
+                tracedraw_core::ShapeKind::Bitmap { rect, .. } => Some((s.id, rect)),
+                _ => None,
+            });
+        let Some((shape, rect)) = target else {
+            return;
+        };
+        let kind = tracedraw_core::ShapeKind::Bitmap {
+            rect,
+            width_px: w,
+            height_px: h,
+            png: tracedraw_core::SharedBytes::from(png),
+            fx: None,
+        };
+        if let Err(e) = self
+            .engine
+            .run_with_label(&Command::SetShapeKind { shape, kind }, "Restore (Real-ESRGAN)")
+        {
+            self.status = e.to_string();
+            return;
+        }
+        self.record_vectorize(crate::image_intel::realesrgan_provenance(&model));
+        self.status = format!("Imagen restaurada con Real-ESRGAN ({w}×{h} px).");
+    }
+
+    /// Open the selected bitmap in the system's external image editor when
+    /// running inside TRAXELIA Desktop.
+    pub fn edit_selected_bitmap_external(&mut self) {
+        let Some((id, _rect, _w, _h, png)) = self.bitmap_shapes().into_iter().next() else {
+            self.status = "Selecciona un mapa de bits para editarlo externamente.".into();
+            return;
+        };
+        if crate::image_intel::desktop::is_desktop() {
+            let name = self
+                .doc()
+                .find_shape(id)
+                .and_then(|s| s.name.clone())
+                .unwrap_or_else(|| "traxelia-bitmap".to_string());
+            crate::image_intel::desktop::request_edit_bitmap(&png, &name);
+            self.status = "Abriendo mapa de bits en el editor externo...".into();
+        } else {
+            self.status = "Edit Bitmap externo requiere TRAXELIA Desktop para Windows.".into();
+        }
+    }
+
     /// Drain finished engine results and apply them to the document.
     /// Called every frame while [`image_job`](Self::image_job) is set;
     /// requests repaints until the job's channel closes.
     pub fn poll_image_jobs(&mut self, ctx: &egui::Context) {
         use crate::image_intel::jobs::ItemResult;
+        self.poll_desktop_bridge();
         // The state is taken out so `svg_result_group` can borrow `self`;
         // it goes back while the job still runs.
         let Some(mut state) = self.image_job.take() else {
@@ -2752,7 +2842,11 @@ impl App {
                     w,
                     h,
                     stroke_px,
+                    opt_report,
                 }) => {
+                    if let Some(r) = opt_report {
+                        self.last_optimizer_report = Some(r);
+                    }
                     if let Some(slot) = state.items.get_mut(index) {
                         if let Some(item) = slot.take() {
                             let mut children =

@@ -1000,6 +1000,8 @@ pub struct App {
     /// A running Image Intelligence job (engine work off the interface
     /// thread); results are applied by `poll_image_jobs`.
     pub image_job: Option<crate::image_intel::jobs::State>,
+    /// Last before/after optimization report produced by Vector Optimizer.
+    pub last_optimizer_report: Option<crate::image_intel::vector_optimizer::OptimizationReport>,
     /// The VTracer live preview for the Trace dialog's Before/After.
     pub vtracer_live: crate::image_intel::vtracer_preview::Live,
     /// The Trace dialog's live preview: the trace of the selected bitmap
@@ -2818,6 +2820,7 @@ impl App {
             distribute_to: Default::default(),
             lens: Default::default(),
             envelope_mode: Default::default(),
+            last_optimizer_report: None,
             envelope_mapping: Default::default(),
             envelope_drag: None,
             bevel: Default::default(),

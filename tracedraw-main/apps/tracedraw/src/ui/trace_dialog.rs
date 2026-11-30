@@ -75,6 +75,10 @@ pub struct TraceState {
     pub analysis: Option<crate::image_intel::image_classifier::ImageAnalysis>,
     /// Whether Vector Optimizer runs automatically after tracing.
     pub auto_optimize_vectors: bool,
+    /// Outward/inward CutContour offset in millimetres (`+2.0` default for stickers/DTF).
+    pub cut_offset_mm: f64,
+    /// Cached before/after preview optimization report keyed by `(trace_key, cfg_hash)`.
+    pub opt_preview: Option<(u64, crate::image_intel::vector_optimizer::OptimizationReport)>,
 }
 
 impl TraceState {
@@ -104,6 +108,8 @@ impl TraceState {
             unified: crate::image_intel::unified_profile::UnifiedTraceControls::default(),
             analysis: None,
             auto_optimize_vectors: true,
+            cut_offset_mm: 2.0,
+            opt_preview: None,
         }
     }
 
@@ -359,6 +365,14 @@ pub fn trace_dialog(app: &mut App, ctx: &Context, st: &mut TraceState, close: &m
     }
     if ok {
         let settings = st.settings.clone();
+        let opt_cfg = if st.auto_optimize_vectors {
+            st.unified.to_optimizer_config()
+        } else {
+            crate::image_intel::vector_optimizer::VectorOptimizerConfig {
+                enabled: false,
+                ..Default::default()
+            }
+        };
         // Both engines vectorize through the job pipeline: the engine
         // runs off the interface thread and results are applied by
         // poll_image_jobs while the live preview above shows the same
@@ -366,13 +380,13 @@ pub fn trace_dialog(app: &mut App, ctx: &Context, st: &mut TraceState, close: &m
         // stages show the progress and the Cancel button while
         // results land.
         if st.engine == crate::image_intel::VectorEngine::VTracer {
-            app.vectorize_bitmaps_vtracer_async(ctx, &settings, &st.vtracer);
+            app.vectorize_bitmaps_vtracer_async_with_opt(ctx, &settings, &st.vtracer, opt_cfg);
         } else {
             let prov = crate::image_intel::trace_provenance(
                 &format!("{:?}", st.preset),
                 &settings,
             );
-            app.vectorize_bitmaps_tracedraw_async(ctx, &settings, prov);
+            app.vectorize_bitmaps_tracedraw_async_with_opt(ctx, &settings, prov, opt_cfg);
         }
         app.last_trace = Some((st.preset, settings));
         *close = false;
@@ -851,6 +865,70 @@ fn improve_section(app: &mut App, ui: &mut Ui, st: &mut TraceState) {
     if let Some(msg) = st.install_msg.clone() {
         ui.weak(msg);
     }
+
+    // TRAXELIA Desktop (Tauri sidecar bridge for WASM Studio): Real-ESRGAN
+    // on-demand installer, GPU restore, and external bitmap editor.
+    if crate::image_intel::desktop::is_desktop() {
+        before_after::rule(ui);
+        ui.label(
+            egui::RichText::new("TRAXELIA Desktop · Real-ESRGAN (GPU)")
+                .strong()
+                .color(egui::Color32::from_rgb(0, 214, 230)),
+        );
+        let installed = crate::image_intel::desktop::esrgan_installed();
+        let busy = crate::image_intel::desktop::is_busy();
+        if busy {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.weak("Procesando tarea nativa en TRAXELIA Desktop...");
+            });
+        }
+        if !installed {
+            ui.weak("Paquete Real-ESRGAN no instalado (~43 MB bajo demanda).");
+            if ui
+                .add_enabled(!busy, egui::Button::new("Instalar Real-ESRGAN (~43 MB)"))
+                .clicked()
+            {
+                crate::image_intel::desktop::request_install();
+            }
+        } else {
+            let models: Vec<&str> = crate::image_intel::realesrgan::MODELS
+                .iter()
+                .map(|(name, _)| *name)
+                .collect();
+            ui.horizontal(|ui| {
+                ui.label(tr("dialog.intel_model"));
+                let mut model = st.restore_model.as_str();
+                if !models.contains(&model) {
+                    model = models[0];
+                }
+                if combo(ui, "desktop_restore_model", 160.0, &mut model, &models, |m| m.to_string()) {
+                    st.restore_model = model.to_string();
+                }
+            });
+            ui.horizontal(|ui| {
+                if ui
+                    .add_enabled(!busy, egui::Button::new("⚡ Mejorar con Real-ESRGAN"))
+                    .clicked()
+                {
+                    if let Some((shape, _rot, png)) = selected_bitmap(app) {
+                        crate::image_intel::desktop::request_restore(
+                            shape.raw(),
+                            &png,
+                            &st.restore_model,
+                        );
+                    }
+                }
+                if ui.button("Editar Externo").clicked() {
+                    app.edit_selected_bitmap_external();
+                }
+            });
+        }
+        if let Some(msg) = crate::image_intel::desktop::status_message() {
+            ui.weak(msg);
+        }
+    }
+
     before_after::rule(ui);
     history_block(app, ui);
 }
@@ -1057,35 +1135,110 @@ fn traxelia_smart_section(app: &mut App, ui: &mut Ui, st: &mut TraceState) {
                 }
             }
             ui.checkbox(&mut st.auto_optimize_vectors, "Vector Optimizer");
+        });
+
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new("Offset corte:").size(11.0));
+            ui.add(
+                crate::ui::field::NumField::new(&mut st.cut_offset_mm)
+                    .speed(0.1)
+                    .range(-10.0..=25.0)
+                    .suffix(" mm"),
+            )
+            .on_hover_text("Desplazamiento exterior (+2 mm para stickers/DTF) o 0 mm corte exacto");
             if ui
                 .button(
                     egui::RichText::new("✂ CutContour")
                         .size(11.0)
                         .color(egui::Color32::from_rgb(255, 62, 199)),
                 )
-                .on_hover_text("Crea un Contorno de Corte exterior (#FF00FF · 0.1 mm) alrededor de la selección para vinilo, DTF o láser")
+                .on_hover_text("Crea un Contorno de Corte exterior (#FF00FF · 0.1 mm) con este offset para vinilo, DTF o láser")
                 .clicked()
             {
-                app.create_cut_contour();
+                app.create_cut_contour_with_offset(st.cut_offset_mm);
             }
         });
 
+        // Compute or read Vector Optimizer before/after metrics for the current trace preview.
+        if st.auto_optimize_vectors {
+            let opt_cfg = st.unified.to_optimizer_config();
+            if let Some(shown) = app.trace_live.shown.as_ref() {
+                use std::hash::{Hash, Hasher};
+                let mut h = std::collections::hash_map::DefaultHasher::new();
+                shown.key.hash(&mut h);
+                st.unified.node_optimization.to_bits().hash(&mut h);
+                st.unified.noise_reduction.to_bits().hash(&mut h);
+                st.unified.color_intelligence.to_bits().hash(&mut h);
+                let cache_key = h.finish();
+                let need_recompute = st
+                    .opt_preview
+                    .as_ref()
+                    .map(|(k, _)| *k != cache_key)
+                    .unwrap_or(true);
+                if need_recompute {
+                    let (_, rep) = crate::image_intel::vector_optimizer::optimize_traced(
+                        shown.raw.as_ref().clone(),
+                        &opt_cfg,
+                    );
+                    st.opt_preview = Some((cache_key, rep));
+                }
+            }
+            if let Some(rep) = app
+                .last_optimizer_report
+                .as_ref()
+                .or_else(|| st.opt_preview.as_ref().map(|(_, r)| r))
+            {
+                ui.label(
+                    egui::RichText::new(format!(
+                        "⚡ Optimizer: {} → {} nodos (-{:.0}%) · {} → {} rutas · {} ruido · {} prim.",
+                        rep.nodes_before,
+                        rep.nodes_after,
+                        rep.node_reduction_pct(),
+                        rep.paths_before,
+                        rep.paths_after,
+                        rep.noise_removed,
+                        rep.primitives_fitted,
+                    ))
+                    .size(10.5)
+                    .color(egui::Color32::from_rgb(0, 214, 230)),
+                );
+            }
+        }
+
         if let Some(a) = &st.analysis {
-            ui.label(
-                egui::RichText::new(format!(
-                    "Detectado: {} ({:.0}%) · {} colores{}",
-                    a.kind.label_es(),
-                    a.confidence * 100.0,
-                    a.quantized_colors,
-                    if a.recommend_esrgan {
-                        " · Sugerido: Real-ESRGAN"
-                    } else {
-                        ""
+            ui.horizontal(|ui| {
+                ui.label(
+                    egui::RichText::new(format!(
+                        "Detectado: {} ({:.0}%) · {} colores",
+                        a.kind.label_es(),
+                        a.confidence * 100.0,
+                        a.quantized_colors,
+                    ))
+                    .size(11.0)
+                    .color(egui::Color32::from_rgb(168, 85, 247)),
+                );
+                if a.recommend_esrgan && crate::image_intel::desktop::is_desktop() {
+                    if !crate::image_intel::desktop::esrgan_installed() {
+                        if ui.small_button("Instalar Real-ESRGAN").clicked() {
+                            crate::image_intel::desktop::request_install();
+                        }
+                    } else if ui
+                        .add_enabled(
+                            !crate::image_intel::desktop::is_busy(),
+                            egui::Button::new("⚡ Mejorar IA").small(),
+                        )
+                        .clicked()
+                    {
+                        if let Some((shape, _rot, png)) = selected_bitmap(app) {
+                            crate::image_intel::desktop::request_restore(
+                                shape.raw(),
+                                &png,
+                                &st.restore_model,
+                            );
+                        }
                     }
-                ))
-                .size(11.0)
-                .color(egui::Color32::from_rgb(168, 85, 247)),
-            );
+                }
+            });
         }
 
         let mut changed = false;

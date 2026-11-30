@@ -36,6 +36,8 @@ pub enum PaletteAction {
     OpenSmartTrace,
     RepeatLastTrace,
     CreateCutContour,
+    CreateCutContourOffset,
+    EditBitmapExternal,
     // Herramientas
     SelectTool(Tool),
     // Objeto & Pathfinder
@@ -86,11 +88,25 @@ pub const ENTRIES: &[PaletteEntry] = &[
         action: PaletteAction::RepeatLastTrace,
     },
     PaletteEntry {
-        title: "Crear Contorno de Corte (CutContour)",
+        title: "CutContour Exacto 0 mm (Contorno de Corte)",
         category: "Trazado IA",
         shortcut: "",
-        keywords: "cutcontour cut contour contorno corte vinilo dtf laser boundary troquel",
+        keywords: "cutcontour cut contour contorno corte exacto vinilo dtf laser boundary troquel",
         action: PaletteAction::CreateCutContour,
+    },
+    PaletteEntry {
+        title: "Contorno de Corte Sticker / DTF (+2 mm Offset)",
+        category: "Trazado IA",
+        shortcut: "",
+        keywords: "sticker dtf offset sangrado margen +2mm contorno corte cutcontour",
+        action: PaletteAction::CreateCutContourOffset,
+    },
+    PaletteEntry {
+        title: "Editar Mapa de Bits en Editor Externo (Desktop)",
+        category: "Trazado IA",
+        shortcut: "",
+        keywords: "edit bitmap editar mapa de bits externo photoshop gimp desktop",
+        action: PaletteAction::EditBitmapExternal,
     },
     // Pathfinder & Objeto
     PaletteEntry {
@@ -496,6 +512,8 @@ pub fn execute_action(app: &mut App, action: PaletteAction) {
             }
         }
         PaletteAction::CreateCutContour => app.create_cut_contour(),
+        PaletteAction::CreateCutContourOffset => app.create_cut_contour_with_offset(2.0),
+        PaletteAction::EditBitmapExternal => app.edit_selected_bitmap_external(),
         PaletteAction::SelectTool(tool) => app.set_tool(tool),
         PaletteAction::Shaping(op) => app.shaping(op),
         PaletteAction::Group => app.group_selection(),

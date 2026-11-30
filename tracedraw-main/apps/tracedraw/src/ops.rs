@@ -934,18 +934,66 @@ impl App {
     /// stroke around the selected objects styled as a standard vinyl / DTF /
     /// laser cut line (no fill, magenta `#FF00FF`, `0.1 mm` hairline).
     pub fn create_cut_contour(&mut self) {
-        if self.selection.is_empty() {
+        self.create_cut_contour_with_offset(0.0);
+    }
+
+    /// Creates a `CutContour` boundary stroke with an optional outward
+    /// (`> 0.0`, e.g. `+2.0 mm` sticker/DTF bleed) or inward (`< 0.0`) offset
+    /// in millimetres, recorded as one undoable `"CutContour"` step.
+    pub fn create_cut_contour_with_offset(&mut self, offset_mm: f64) {
+        use tracedraw_core::shaping::{offset_with, overlay, Join, Op};
+        let shapes = self.selected_shapes_target_last();
+        if shapes.is_empty() {
             self.status = "Selecciona uno o más objetos para crear un Contorno de Corte (CutContour).".into();
             return;
         }
-        let rev_before = self.engine.revision();
-        self.shaping(Shaping::Boundary);
-        if self.engine.revision() != rev_before {
-            self.apply_fill(tracedraw_core::Fill::None);
-            self.apply_outline_color(Some(tracedraw_core::Color::rgb8(255, 0, 255)));
-            self.apply_outline_width(0.1);
-            self.status = "Contorno de Corte (CutContour #FF00FF · 0.1 mm) creado.".into();
+        let Some(layer) = self.active_layer() else {
+            return;
+        };
+        let mut paths = shapes.iter().map(Shape::page_path).filter(|p| !p.elements().is_empty());
+        let Some(first) = paths.next() else {
+            self.status = "Los objetos seleccionados no tienen contornos cerrados para CutContour.".into();
+            return;
+        };
+        let welded = paths.fold(first, |acc, p| overlay(&acc, &p, Op::Weld));
+        let cut_path = if offset_mm.is_finite() && offset_mm.abs() > 0.01 {
+            let expanded = offset_with(&welded, offset_mm, Join::Round);
+            if expanded.elements().is_empty() {
+                welded
+            } else {
+                expanded
+            }
+        } else {
+            welded
+        };
+        if cut_path.elements().is_empty() {
+            self.status = crate::i18n::tr("status.shaping_empty");
+            return;
         }
+        let id = self.engine.new_shape_id();
+        let mut shape = Shape::new(
+            id,
+            ShapeKind::Path {
+                path: cut_path,
+                closed: true,
+            },
+        );
+        shape.name = Some("CutContour".into());
+        shape.fill = tracedraw_core::Fill::None;
+        shape.stroke = Some(tracedraw_core::Stroke::new(
+            tracedraw_core::Color::rgb8(255, 0, 255),
+            0.1,
+        ));
+        if let Err(e) = self.engine.run_batch("CutContour", &[Command::AddShape { layer, shape }]) {
+            self.status = e.to_string();
+            return;
+        }
+        self.select(vec![id]);
+        self.status = if offset_mm.abs() > 0.01 {
+            format!("CutContour (#FF00FF · offset {offset_mm:+.1} mm · 0.1 mm) creado.")
+        } else {
+            "CutContour (#FF00FF · 0.1 mm) creado.".into()
+        };
     }
 
     /// Start an operation: with two or more objects selected it runs at
@@ -2334,5 +2382,35 @@ mod curves_and_target_tests {
         assert_eq!(app.join_curves(), 1);
         assert_eq!(app.selection, vec![a]);
         assert!(app.doc().find_shape(b).is_none());
+    }
+
+    #[test]
+    fn cut_contour_with_offset_expands_silhouette_and_styles_magenta() {
+        use tracedraw_core::{geometry::Shape as _, Color, Fill};
+        let mut app = App::headless();
+        let rect = app
+            .new_shape(ShapeKind::Rect {
+                rect: Rect::new(20.0, 20.0, 40.0, 40.0),
+                radius: 0.0,
+                corners: None,
+            })
+            .expect("source rect");
+        app.select(vec![rect]);
+        app.apply_fill(Fill::Solid(Color::rgb8(0, 180, 220)));
+        app.create_cut_contour_with_offset(2.0);
+        assert_eq!(app.selection.len(), 1);
+        let cut_id = app.selection[0];
+        assert_ne!(cut_id, rect);
+        let cut = app.doc().find_shape(cut_id).expect("cut contour shape");
+        assert_eq!(cut.name.as_deref(), Some("CutContour"));
+        assert!(matches!(cut.fill, Fill::None));
+        let stroke = cut.stroke.as_ref().expect("magenta cut stroke");
+        assert_eq!(stroke.color, Color::rgb8(255, 0, 255));
+        assert!((stroke.width - 0.1).abs() < 1e-6);
+        let bbox = cut.page_path().bounding_box();
+        assert!((bbox.width() - 24.0).abs() < 0.25);
+        assert!((bbox.height() - 24.0).abs() < 0.25);
+        app.undo();
+        assert!(app.doc().find_shape(cut_id).is_none());
     }
 }

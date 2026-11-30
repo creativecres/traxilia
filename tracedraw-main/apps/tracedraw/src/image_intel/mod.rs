@@ -185,11 +185,47 @@ pub fn engine_name(e: VectorEngine) -> &'static str {
         .unwrap_or("engine")
 }
 
-/// Real-ESRGAN restoration request status. The sidecar is not wired yet;
-/// this reports availability honestly so the UI can show the correct
-/// state instead of a dead button.
+/// Real-ESRGAN restoration request status. Reports native availability or
+/// Tauri Desktop bridge availability on WASM.
 pub fn restore_status() -> Availability {
     availability(&REALESRGAN)
+}
+
+/// Cross-platform bridge to TRAXELIA Desktop (Tauri sidecars for Real-ESRGAN
+/// and external bitmap editing) when running in the packaged WASM shell.
+pub mod desktop {
+    #[cfg(target_arch = "wasm32")]
+    pub use crate::web::desktop_bridge::{
+        esrgan_installed, is_busy, is_desktop, request_edit_bitmap, request_install,
+        request_restore, status_message, take_restore_result,
+    };
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn is_desktop() -> bool {
+        false
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn esrgan_installed() -> bool {
+        false
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn is_busy() -> bool {
+        false
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn status_message() -> Option<String> {
+        None
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn request_install() {}
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn request_restore(_shape_id: u64, _png_bytes: &[u8], _model: &str) {}
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn request_edit_bitmap(_png_bytes: &[u8], _name: &str) {}
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn take_restore_result() -> Option<(u64, Vec<u8>, String)> {
+        None
+    }
 }
 
 // ----- adapter contract: capabilities, requests, jobs -------------------------

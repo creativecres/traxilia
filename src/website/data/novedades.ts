@@ -16,8 +16,44 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: 'TRAXELIA v1.2.0 — Productividad Pro, CutContour y Command Palette',
+    version: 'TRAXELIA v1.3.0 — Producción Gráfica, Real-ESRGAN 1-Clic y Web Optimizado',
     badge: 'Última versión',
+    date: '30 de noviembre de 2026',
+    highlights: [
+      {
+        tag: 'CutContour + Offset (mm)',
+        title: 'Contorno de corte con sangrado configurable',
+        description:
+          'Define el desplazamiento en milímetros (-10 a +25 mm, +2.0 mm listo para stickers y DTF) o 0 mm para corte exacto, con línea magenta #FF00FF de 0.1 mm en 1 paso deshacible.',
+      },
+      {
+        tag: 'Vector Optimizer Live',
+        title: 'Métricas Antes vs. Después en tiempo real',
+        description:
+          'Visualiza al instante cuántos nodos, rutas, micro-ruido y primitivos redujo Vector Optimizer antes de colocar el vector, conectado directamente a los 8 Controles Inteligentes.',
+      },
+      {
+        tag: 'Real-ESRGAN 1-Clic',
+        title: 'Instalador IA bajo demanda en TRAXELIA Desktop',
+        description:
+          'Instala Real-ESRGAN (~43 MB) y restaura bitmaps borrosos con GPU Vulkan directo desde el panel Mejorar del diálogo de trazado o abre el bitmap en tu editor externo.',
+      },
+      {
+        tag: 'WASM Ligero',
+        title: 'Compilación web optimizada con LTO',
+        description:
+          'Motor compilado con perfil web (opt-level="s", LTO completo y sin información de depuración) para cargas notablemente más rápidas en el navegador.',
+      },
+    ],
+    items: [
+      'CutContour con offset en milímetros: campo de desplazamiento directo junto a ✂ CutContour en el diálogo de trazado y acción +2.0 mm (Sticker/DTF) en Command Palette (Ctrl+Shift+P).',
+      'Informe Antes vs. Después del Vector Optimizer en tiempo real: muestra la reducción exacta de nodos (-%), trazados, ruido y primitivos ajustados según el perfil unificado.',
+      'Botón 1-clic de Real-ESRGAN en TRAXELIA Desktop: puente directo WASM ↔ Tauri para descargar el motor (~43 MB), mejorar bitmaps con GPU Vulkan y abrirlos en editor externo.',
+      'Optimización de tamaño WASM con perfil web LTO y strip de símbolos de depuración.',
+    ],
+  },
+  {
+    version: 'TRAXELIA v1.2.0 — Productividad Pro, CutContour y Command Palette',
     date: '30 de noviembre de 2026',
     highlights: [
       {

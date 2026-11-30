@@ -766,6 +766,7 @@ pub fn start() {
     watch_chorded_right_press();
     watch_pasted_files();
     watch_launched_files();
+    desktop_bridge::install();
     register_fonts();
     tracedraw_text::install();
     tracedraw_io::emf::install();
@@ -1411,5 +1412,196 @@ pub mod stored_fonts {
         write(key.clone(), move |store| {
             store.delete(&JsValue::from_str(&key)).map(|_| ())
         });
+    }
+}
+
+/// Bridge between the WASM Studio running inside `StudioFrame.tsx` and the
+/// TRAXELIA Tauri Desktop host (Real-ESRGAN install/restore & Edit Bitmap).
+pub mod desktop_bridge {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    use std::cell::{Cell, RefCell};
+    use wasm_bindgen::{closure::Closure, JsCast, JsValue};
+
+    thread_local! {
+        static DESKTOP_ACTIVE: Cell<bool> = const { Cell::new(false) };
+        static ESRGAN_INSTALLED: Cell<bool> = const { Cell::new(false) };
+        static BUSY: Cell<bool> = const { Cell::new(false) };
+        static STATUS_MSG: RefCell<Option<String>> = const { RefCell::new(None) };
+        static PENDING_SHAPE: Cell<Option<u64>> = const { Cell::new(None) };
+        static RESTORE_RESULT: RefCell<Option<(u64, Vec<u8>, String)>> = const { RefCell::new(None) };
+        static SEQ: Cell<u64> = const { Cell::new(1) };
+    }
+
+    fn next_id(prefix: &str) -> String {
+        let n = SEQ.with(|s| {
+            let v = s.get();
+            s.set(v + 1);
+            v
+        });
+        format!("{prefix}-{n}")
+    }
+
+    fn post_parent(msg: &js_sys::Object) -> bool {
+        let Some(w) = web_sys::window() else {
+            return false;
+        };
+        let Ok(Some(parent)) = w.parent() else {
+            return false;
+        };
+        if parent == w {
+            return false;
+        }
+        parent.post_message(msg.as_ref(), "*").is_ok()
+    }
+
+    fn prop(obj: &JsValue, key: &str) -> Option<JsValue> {
+        js_sys::Reflect::get(obj, &JsValue::from_str(key))
+            .ok()
+            .filter(|v| !v.is_undefined() && !v.is_null())
+    }
+
+    pub fn install() {
+        let Some(w) = web_sys::window() else {
+            return;
+        };
+        let listener = Closure::<dyn FnMut(web_sys::Event)>::new(|ev: web_sys::Event| {
+            let Some(data) = prop(ev.as_ref(), "data") else {
+                return;
+            };
+            let Some(kind) = prop(&data, "type").and_then(|v| v.as_string()) else {
+                return;
+            };
+            match kind.as_str() {
+                "TRAXELIA_ESRGAN_STATUS_RESULT" => {
+                    DESKTOP_ACTIVE.with(|d| d.set(true));
+                    if let Some(status) = prop(&data, "status") {
+                        let installed = prop(&status, "installed")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false);
+                        ESRGAN_INSTALLED.with(|e| e.set(installed));
+                    }
+                    super::request_repaint();
+                }
+                "TRAXELIA_ESRGAN_INSTALL_RESULT" => {
+                    DESKTOP_ACTIVE.with(|d| d.set(true));
+                    BUSY.with(|b| b.set(false));
+                    if let Some(err) = prop(&data, "error").and_then(|v| v.as_string()) {
+                        STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("Error al instalar Real-ESRGAN: {err}")));
+                    } else if let Some(status) = prop(&data, "status") {
+                        let installed = prop(&status, "installed")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false);
+                        ESRGAN_INSTALLED.with(|e| e.set(installed));
+                        let msg = if installed {
+                            "Real-ESRGAN instalado y listo en TRAXELIA Desktop.".to_string()
+                        } else {
+                            "Paquete descargado; verifica tu carpeta Real-ESRGAN.".to_string()
+                        };
+                        STATUS_MSG.with(|m| *m.borrow_mut() = Some(msg));
+                    }
+                    super::request_repaint();
+                }
+                "TRAXELIA_ESRGAN_RESTORE_RESULT" => {
+                    DESKTOP_ACTIVE.with(|d| d.set(true));
+                    BUSY.with(|b| b.set(false));
+                    if let Some(err) = prop(&data, "error").and_then(|v| v.as_string()) {
+                        STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("Real-ESRGAN error: {err}")));
+                    } else if let Some(res) = prop(&data, "result") {
+                        let b64 = prop(&res, "png_base64").and_then(|v| v.as_string());
+                        let model = prop(&res, "model")
+                            .and_then(|v| v.as_string())
+                            .unwrap_or_else(|| "realesrgan-x4plus".to_string());
+                        if let (Some(b64), Some(shape_id)) = (b64, PENDING_SHAPE.with(|p| p.take())) {
+                            match STANDARD.decode(b64.as_bytes()) {
+                                Ok(bytes) => {
+                                    RESTORE_RESULT.with(|r| *r.borrow_mut() = Some((shape_id, bytes, model)));
+                                    STATUS_MSG.with(|m| *m.borrow_mut() = Some("Imagen restaurada con Real-ESRGAN.".to_string()));
+                                }
+                                Err(e) => {
+                                    STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("PNG inválido desde sidecar: {e}")));
+                                }
+                            }
+                        }
+                    }
+                    super::request_repaint();
+                }
+                "TRAXELIA_EDIT_BITMAP_RESULT" => {
+                    DESKTOP_ACTIVE.with(|d| d.set(true));
+                    if let Some(err) = prop(&data, "error").and_then(|v| v.as_string()) {
+                        STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("Error al abrir editor externo: {err}")));
+                    } else if let Some(path) = prop(&data, "filePath").and_then(|v| v.as_string()) {
+                        STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("Abierto en editor externo: {path}")));
+                    }
+                    super::request_repaint();
+                }
+                _ => {}
+            }
+        });
+        let _ = w.add_event_listener_with_callback("message", listener.as_ref().unchecked_ref());
+        listener.forget();
+        query_status();
+    }
+
+    pub fn query_status() {
+        let msg = js_sys::Object::new();
+        let _ = js_sys::Reflect::set(&msg, &"type".into(), &"TRAXELIA_ESRGAN_STATUS".into());
+        let _ = js_sys::Reflect::set(&msg, &"requestId".into(), &next_id("status").into());
+        let _ = post_parent(&msg);
+    }
+
+    pub fn request_install() {
+        if BUSY.with(Cell::get) {
+            return;
+        }
+        BUSY.with(|b| b.set(true));
+        STATUS_MSG.with(|m| *m.borrow_mut() = Some("Descargando e instalando Real-ESRGAN (~43 MB)...".to_string()));
+        let msg = js_sys::Object::new();
+        let _ = js_sys::Reflect::set(&msg, &"type".into(), &"TRAXELIA_ESRGAN_INSTALL".into());
+        let _ = js_sys::Reflect::set(&msg, &"requestId".into(), &next_id("install").into());
+        let _ = post_parent(&msg);
+    }
+
+    pub fn request_restore(shape_id: u64, png_bytes: &[u8], model: &str) {
+        if BUSY.with(Cell::get) {
+            return;
+        }
+        BUSY.with(|b| b.set(true));
+        PENDING_SHAPE.with(|p| p.set(Some(shape_id)));
+        STATUS_MSG.with(|m| *m.borrow_mut() = Some(format!("Mejorando imagen con {model}...")));
+        let msg = js_sys::Object::new();
+        let _ = js_sys::Reflect::set(&msg, &"type".into(), &"TRAXELIA_ESRGAN_RESTORE".into());
+        let _ = js_sys::Reflect::set(&msg, &"requestId".into(), &next_id("restore").into());
+        let _ = js_sys::Reflect::set(&msg, &"pngBase64".into(), &STANDARD.encode(png_bytes).into());
+        let _ = js_sys::Reflect::set(&msg, &"model".into(), &model.into());
+        let _ = post_parent(&msg);
+    }
+
+    pub fn request_edit_bitmap(png_bytes: &[u8], name: &str) {
+        let msg = js_sys::Object::new();
+        let _ = js_sys::Reflect::set(&msg, &"type".into(), &"TRAXELIA_EDIT_BITMAP".into());
+        let _ = js_sys::Reflect::set(&msg, &"requestId".into(), &next_id("edit").into());
+        let _ = js_sys::Reflect::set(&msg, &"pngBase64".into(), &STANDARD.encode(png_bytes).into());
+        let _ = js_sys::Reflect::set(&msg, &"name".into(), &name.into());
+        let _ = post_parent(&msg);
+    }
+
+    pub fn is_desktop() -> bool {
+        DESKTOP_ACTIVE.with(Cell::get)
+    }
+
+    pub fn esrgan_installed() -> bool {
+        ESRGAN_INSTALLED.with(Cell::get)
+    }
+
+    pub fn is_busy() -> bool {
+        BUSY.with(Cell::get)
+    }
+
+    pub fn status_message() -> Option<String> {
+        STATUS_MSG.with(|m| m.borrow().clone())
+    }
+
+    pub fn take_restore_result() -> Option<(u64, Vec<u8>, String)> {
+        RESTORE_RESULT.with(|r| r.borrow_mut().take())
     }
 }

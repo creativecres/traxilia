@@ -152,7 +152,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenEditor }) => {
                   : 'text-slate-700 hover:text-cyan-700'
               }`}
             >
-              Qué hay de nuevo (v1.2.0)
+              Qué hay de nuevo (v1.3.0)
             </a>
           </div>
 

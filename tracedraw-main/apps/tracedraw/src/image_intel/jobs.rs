@@ -41,6 +41,7 @@ pub enum ItemResult {
         w: u32,
         h: u32,
         stroke_px: f64,
+        opt_report: Option<super::vector_optimizer::OptimizationReport>,
     },
     /// The item failed; the job continues with the next one.
     Failed { index: usize, error: JobError },
@@ -121,6 +122,7 @@ pub fn spawn_vtracer(
     items: Vec<VtracerItem>,
     bg: Option<crate::bg_remove::BgSettings>,
     tuning: VTracerTuning,
+    optimizer_cfg: super::vector_optimizer::VectorOptimizerConfig,
 ) -> Job {
     let total = items.len();
     let cancel = Arc::new(AtomicBool::new(false));
@@ -131,7 +133,15 @@ pub fn spawn_vtracer(
             if flag.load(Ordering::Relaxed) {
                 break;
             }
-            let result = run_one(item.index, &item.png, item.w, item.h, bg.as_ref(), &tuning);
+            let result = run_one(
+                item.index,
+                &item.png,
+                item.w,
+                item.h,
+                bg.as_ref(),
+                &tuning,
+                &optimizer_cfg,
+            );
             if tx.send(result).is_err() {
                 break;
             }
@@ -148,7 +158,11 @@ pub fn spawn_vtracer(
 /// `trace::trace` engine, off the interface thread like
 /// [`spawn_vtracer`]. The settings carry every choice (background
 /// removal included: the engine applies it inside `trace::trace`).
-pub fn spawn_tracedraw(items: Vec<VtracerItem>, settings: crate::trace::Settings) -> Job {
+pub fn spawn_tracedraw(
+    items: Vec<VtracerItem>,
+    settings: crate::trace::Settings,
+    optimizer_cfg: super::vector_optimizer::VectorOptimizerConfig,
+) -> Job {
     let total = items.len();
     let cancel = Arc::new(AtomicBool::new(false));
     let (tx, rx) = mpsc::channel();
@@ -158,7 +172,14 @@ pub fn spawn_tracedraw(items: Vec<VtracerItem>, settings: crate::trace::Settings
             if flag.load(Ordering::Relaxed) {
                 break;
             }
-            let result = tracedraw_one(item.index, &item.png, item.w, item.h, &settings);
+            let result = tracedraw_one(
+                item.index,
+                &item.png,
+                item.w,
+                item.h,
+                &settings,
+                &optimizer_cfg,
+            );
             if tx.send(result).is_err() {
                 break;
             }
@@ -227,6 +248,7 @@ fn tracedraw_one(
     w: u32,
     h: u32,
     settings: &crate::trace::Settings,
+    optimizer_cfg: &super::vector_optimizer::VectorOptimizerConfig,
 ) -> ItemResult {
     let Some(img) = crate::bitmap_fx::decode(png) else {
         return ItemResult::Failed {
@@ -239,10 +261,12 @@ fn tracedraw_one(
         };
     };
     let raw_traced = crate::trace::trace(&img, settings);
-    let (traced, _report) = super::vector_optimizer::optimize_traced(
-        raw_traced,
-        &super::vector_optimizer::VectorOptimizerConfig::default(),
-    );
+    let (traced, opt_report) = if optimizer_cfg.enabled {
+        let (out, report) = super::vector_optimizer::optimize_traced(raw_traced, optimizer_cfg);
+        (out, Some(report))
+    } else {
+        (raw_traced, None)
+    };
     // The width the engine fitted open curves at lives in a
     // thread-local: it is captured here, on the thread that traced.
     let stroke_px = crate::trace::last_stroke_width_px();
@@ -252,6 +276,7 @@ fn tracedraw_one(
         w,
         h,
         stroke_px,
+        opt_report,
     }
 }
 
@@ -262,6 +287,7 @@ fn run_one(
     h: u32,
     bg: Option<&crate::bg_remove::BgSettings>,
     tuning: &VTracerTuning,
+    optimizer_cfg: &super::vector_optimizer::VectorOptimizerConfig,
 ) -> ItemResult {
     let Some(img) = crate::bitmap_fx::decode(png) else {
         return ItemResult::Failed {
@@ -279,10 +305,13 @@ fn run_one(
     };
     match super::vtracer::vectorize_traced(&img, tuning) {
         Ok(raw_traced) => {
-            let (traced, _report) = super::vector_optimizer::optimize_traced(
-                raw_traced,
-                &super::vector_optimizer::VectorOptimizerConfig::default(),
-            );
+            let (traced, opt_report) = if optimizer_cfg.enabled {
+                let (out, report) =
+                    super::vector_optimizer::optimize_traced(raw_traced, optimizer_cfg);
+                (out, Some(report))
+            } else {
+                (raw_traced, None)
+            };
             ItemResult::Traced {
                 index,
                 traced,
@@ -290,6 +319,7 @@ fn run_one(
                 h,
                 // Every VTracer curve is closed: the stroke width is unused.
                 stroke_px: 1.0,
+                opt_report,
             }
         }
         Err(e) => ItemResult::Failed {
