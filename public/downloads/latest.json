@@ -1,11 +1,23 @@
 {
   "version": "1.3.0",
   "notes": "TRAXELIA v1.3.0 — CutContour con Offset, Vector Optimizer en vivo y Puente Desktop:\n• CutContour con desplazamiento configurable en milímetros (-10 a +25 mm, +2.0 mm por defecto para stickers y DTF) en 1 paso deshacible\n• Métricas en vivo del Vector Optimizer (Antes → Después: nodos, curvas y % de reducción) visibles directamente en el diálogo de trazado\n• Puente nativo WASM ↔ Tauri para Real-ESRGAN en 1 clic (estado, descarga y restauración) desde la interfaz web y Smart Analysis\n• Acción 'Editar Bitmap Externo' y 'Contorno de Corte +2 mm' integradas en la Command Palette (Ctrl+Shift+P)\n• Optimizaciones de compilación WASM (-32% tamaño del módulo principal)\n� Auto-actualizador reparado: clave de firma rotada � futuras updates verifican correctamente desde esta build",
-  "pub_date": "2026-12-01T01:35:00Z",
+  "pub_date": "2026-12-01T14:10:00Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUS2tsUksxU2Q1b2QwNUNJRW1xQUlMRlFaalF4Z1dNQnlwUzdVbmpIUytPZUdNM25LeWZvdEFUTHhvdzRWcnB5QzVZL05FVFpqNEhUY3dNV2ROc25teEhvbmM4SWZucEE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTEwNDAzCWZpbGU6VFJBWEVMSUEtMS4zLjAtU2V0dXAteDY0LmV4ZQp6RFpqRXdQMUszRTcwSmxuc25BS2h1bGhycmkxajgzSE1HcFArWmYzajY0ckp4dWlOSkIvOGNjTGc1cE5MTGtJWlg2NkVSOUJwVG9uVUdHWjFTUHlEdz09Cg==",
       "url": "https://traxelia.creativecr.es/downloads/TRAXELIA-1.3.0-Setup-x64.exe"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUS2tsUksxU2Q1b1JWQmNLTmE3eCtTNkZ6RldWbTNrajNCdURhUFBCa09PdFVuY1BmUnBzQTA3QmJiSisvaXZQNGozSGJWT1VvZUk5bzNnK0hkNERHL3RiWFRhMTkwYWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTU1NDc2CWZpbGU6VFJBWEVMSUEtMS4zLjAtbWFjT1MtdW5pdmVyc2FsLmFwcC50YXIuZ3oKMldmcUhGZWF4bjNIalJ0REpkMzhXcWRPR3oyOWh0cjVtcm5vMjd1aURGRGdSTkFBSThqaEplNUVjR3RjbDdPN0RJUnBNSGVGZE0wUUxQNVNkRXI3QVE9PQo=",
+      "url": "https://traxelia.creativecr.es/downloads/TRAXELIA-1.3.0-macOS-universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUS2tsUksxU2Q1b1JWQmNLTmE3eCtTNkZ6RldWbTNrajNCdURhUFBCa09PdFVuY1BmUnBzQTA3QmJiSisvaXZQNGozSGJWT1VvZUk5bzNnK0hkNERHL3RiWFRhMTkwYWdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTU1NDc2CWZpbGU6VFJBWEVMSUEtMS4zLjAtbWFjT1MtdW5pdmVyc2FsLmFwcC50YXIuZ3oKMldmcUhGZWF4bjNIalJ0REpkMzhXcWRPR3oyOWh0cjVtcm5vMjd1aURGRGdSTkFBSThqaEplNUVjR3RjbDdPN0RJUnBNSGVGZE0wUUxQNVNkRXI3QVE9PQo=",
+      "url": "https://traxelia.creativecr.es/downloads/TRAXELIA-1.3.0-macOS-universal.app.tar.gz"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUS2tsUksxU2Q1b2ZNdTVSb0dKenI4VnNtdzlqTWlYS3ZSTTdYUUQrQTNEMVVkZTdQa0QwekZDZnJENUN4eE9MMUhmMEluWFFPMm1EOXNHUXRnRzR2NkVlYnBiT0dDUkF3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2MTU1NDc3CWZpbGU6VFJBWEVMSUEtMS4zLjAtbGludXgtYW1kNjQuQXBwSW1hZ2UKZS9YQzFBTEFnOHdmc0Q4WWZqZnpieGNPRXFxbCtEMHhIOVNDWjVHdjJVSzdLSFNFdzN0Vy9Zck9MUUthaFhQTGtMa2d3OXlPMG5FQVY3b2VlMHRZQ2c9PQo=",
+      "url": "https://traxelia.creativecr.es/downloads/TRAXELIA-1.3.0-linux-amd64.AppImage"
     }
   }
 }

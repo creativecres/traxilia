@@ -54,3 +54,4 @@ public/downloads/*.msi
 public/downloads/*.dmg
 public/downloads/*.deb
 public/downloads/*.AppImage
+public/downloads/*.tar.gz
