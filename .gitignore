@@ -51,3 +51,6 @@ deploy-*.zip
 src-tauri/target/
 public/downloads/*.exe
 public/downloads/*.msi
+public/downloads/*.dmg
+public/downloads/*.deb
+public/downloads/*.AppImage
