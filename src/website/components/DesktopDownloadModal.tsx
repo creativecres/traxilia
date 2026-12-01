@@ -34,24 +34,35 @@ const PLATFORMS: Platform[] = [
   {
     os: 'macOS',
     icon: <Apple className="w-8 h-8 text-fuchsia-400" />,
-    formats: 'Próximamente',
-    version: 'En desarrollo',
-    compat: 'Requiere toolchain de Apple para compilar',
-    filename: 'traxelia-macos',
-    href: null,
+    formats: 'Imagen de disco .dmg Universal',
+    version: 'v1.3.0',
+    compat: 'macOS 10.15+ (Apple Silicon & Intel)',
+    filename: 'TRAXELIA-1.3.0-Setup-macOS-universal.dmg',
+    href: '/downloads/TRAXELIA-1.3.0-Setup-macOS-universal.dmg',
     highlight: false,
     accent: 'from-purple-500/20 to-pink-600/20 border-purple-500/40',
   },
   {
     os: 'Linux',
     icon: <Terminal className="w-8 h-8 text-emerald-400" />,
-    formats: 'Próximamente',
-    version: 'En desarrollo',
-    compat: 'Binario nativo x86_64',
-    filename: 'traxelia-linux',
-    href: null,
+    formats: 'AppImage universal',
+    version: 'v1.3.0',
+    compat: 'x86_64 — chmod +x y ejecutar',
+    filename: 'TRAXELIA-1.3.0-linux-amd64.AppImage',
+    href: '/downloads/TRAXELIA-1.3.0-linux-amd64.AppImage',
     highlight: false,
     accent: 'from-emerald-500/20 to-teal-600/20 border-emerald-500/40',
+  },
+  {
+    os: 'Linux (Debian/Ubuntu)',
+    icon: <Terminal className="w-8 h-8 text-teal-400" />,
+    formats: 'Paquete .deb',
+    version: 'v1.3.0',
+    compat: 'Debian 12+ / Ubuntu 22.04+',
+    filename: 'TRAXELIA-1.3.0-linux-amd64.deb',
+    href: '/downloads/TRAXELIA-1.3.0-linux-amd64.deb',
+    highlight: false,
+    accent: 'from-teal-500/20 to-cyan-600/20 border-teal-500/40',
   },
 ];
 
@@ -160,7 +171,7 @@ export const DesktopDownloadModal: React.FC<DesktopDownloadModalProps> = ({ isOp
         >
           <div className="flex items-center gap-4 flex-wrap justify-center sm:justify-start">
             <span className="flex items-center gap-1.5">
-              <Zap size={14} className="text-amber-400" /> Ejecuta "Instalar TRAXELIA.bat" para acceso directo y .tdraw — o usa TRAXELIA.exe portable
+              <Zap size={14} className="text-amber-400" /> Si Windows muestra "Windows protegió su PC" (instalador sin certificado Authenticode): <b>Más información → Ejecutar de todas formas</b>
             </span>
             <a
               href="/td/licenses/index.html"
