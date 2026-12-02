@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Monitor, Apple, Terminal, Download, ShieldCheck, Cpu } from 'lucide-react';
+import { X, Monitor, Apple, Terminal, Download, Cpu } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 
 interface DesktopDownloadModalProps {
@@ -164,20 +164,6 @@ export const DesktopDownloadModal: React.FC<DesktopDownloadModalProps> = ({ isOp
           ))}
         </div>
 
-        {/* Benefits & Legal Info Footer */}
-        <div
-          className={`pt-3 border-t flex items-center justify-center gap-2 text-[10px] font-medium ${isDark ? 'border-white/10 text-slate-400' : 'border-slate-200 text-slate-600'
-            }`}
-        >
-          <a
-            href="/td/licenses/index.html"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-1 hover:text-cyan-400 transition-colors"
-          >
-            <ShieldCheck size={11} className="text-emerald-400" /> Motor open-source (MIT / Apache-2.0) — ver licencias
-          </a>
-        </div>
       </div>
     </div>
   );
