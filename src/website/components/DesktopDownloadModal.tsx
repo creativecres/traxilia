@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Monitor, Apple, Terminal, Download, ShieldCheck, Zap, Cpu } from 'lucide-react';
+import { X, Monitor, Apple, Terminal, Download, ShieldCheck, Cpu } from 'lucide-react';
 import { useThemeStore } from '../../store/themeStore';
 
 interface DesktopDownloadModalProps {
@@ -166,26 +166,17 @@ export const DesktopDownloadModal: React.FC<DesktopDownloadModalProps> = ({ isOp
 
         {/* Benefits & Legal Info Footer */}
         <div
-          className={`pt-3 border-t flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] font-medium ${isDark ? 'border-white/10 text-slate-400' : 'border-slate-200 text-slate-600'
+          className={`pt-3 border-t flex items-center justify-center gap-2 text-[10px] font-medium ${isDark ? 'border-white/10 text-slate-400' : 'border-slate-200 text-slate-600'
             }`}
         >
-          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
-            <span className="flex items-center gap-1">
-              <Zap size={11} className="text-amber-400" /> Si Windows muestra "Windows protegió su PC": <b>Más información → Ejecutar de todas formas</b>
-            </span>
-            <a
-              href="/td/licenses/index.html"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1 hover:text-cyan-400 transition-colors"
-            >
-              <ShieldCheck size={11} className="text-emerald-400" /> Motor open-source (MIT / Apache-2.0) — ver licencias
-            </a>
-          </div>
-
-          <span className="text-[9px] font-bold text-cyan-400">
-            CreativeCR · creativecr.es
-          </span>
+          <a
+            href="/td/licenses/index.html"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 hover:text-cyan-400 transition-colors"
+          >
+            <ShieldCheck size={11} className="text-emerald-400" /> Motor open-source (MIT / Apache-2.0) — ver licencias
+          </a>
         </div>
       </div>
     </div>
